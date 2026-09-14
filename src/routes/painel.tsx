@@ -100,19 +100,8 @@ function Painel() {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
-    if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}/painel` },
-      });
-      setMessage(
-        error ? error.message : "Conta criada. Confirme o e-mail para acessar o painel.",
-      );
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMessage(error.message);
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) setMessage(error.message);
     setBusy(false);
   }
 

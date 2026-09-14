@@ -131,9 +131,7 @@ function Painel() {
           <span className="text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
             Área restrita
           </span>
-          <h1 className="mt-4 text-3xl leading-tight">
-            {mode === "login" ? "Entrar no painel" : "Criar conta da profissional"}
-          </h1>
+          <h1 className="mt-4 text-3xl leading-tight">Entrar no painel</h1>
           <form onSubmit={handleAuth} className="mt-6 space-y-3">
             <input
               value={email}

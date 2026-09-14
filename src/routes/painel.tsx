@@ -54,7 +54,6 @@ function randomCode() {
 function Painel() {
   const [ready, setReady] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -101,19 +100,8 @@ function Painel() {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
-    if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}/painel` },
-      });
-      setMessage(
-        error ? error.message : "Conta criada. Confirme o e-mail para acessar o painel.",
-      );
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMessage(error.message);
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) setMessage(error.message);
     setBusy(false);
   }
 
@@ -143,9 +131,7 @@ function Painel() {
           <span className="text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
             Área restrita
           </span>
-          <h1 className="mt-4 text-3xl leading-tight">
-            {mode === "login" ? "Entrar no painel" : "Criar conta da profissional"}
-          </h1>
+          <h1 className="mt-4 text-3xl leading-tight">Entrar no painel</h1>
           <form onSubmit={handleAuth} className="mt-6 space-y-3">
             <input
               value={email}
@@ -165,15 +151,9 @@ function Painel() {
               disabled={busy}
               className="w-full rounded-2xl bg-primary px-6 py-3.5 text-[14px] font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {mode === "login" ? "Entrar" : "Criar conta"}
+              Entrar
             </button>
           </form>
-          <button
-            onClick={() => setMode(mode === "login" ? "signup" : "login")}
-            className="mt-4 text-[13px] text-muted-foreground underline"
-          >
-            {mode === "login" ? "Ainda não tenho conta" : "Já tenho conta"}
-          </button>
           {message && <p className="mt-4 text-[13px] text-destructive">{message}</p>}
         </section>
       </SiteShell>

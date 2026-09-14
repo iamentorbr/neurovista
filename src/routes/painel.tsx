@@ -6,6 +6,7 @@ import { CATEGORIES, DOMAINS } from "@/lib/questions";
 import type { ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/painel")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Painel da profissional — NeuroVista" },
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/painel")({
         content:
           "Área restrita da psicopedagoga: gere códigos de acesso e consulte os relatórios preliminares recebidos.",
       },
+      { name: "robots", content: "noindex" },
       { property: "og:title", content: "Painel da profissional — NeuroVista" },
       {
         property: "og:description",

@@ -204,12 +204,8 @@ function Relatorios() {
 
                   {open === s.id && sc && (
                     <div className="mt-4 space-y-4">
-                      <p className="text-[12px]">
-                        <span className="font-semibold">{LEVEL_LABEL[sc.level]}</span>
-                        <span className="text-muted-foreground">
-                          {" "}
-                          · {sc.answered}/{sc.total} perguntas respondidas
-                        </span>
+                      <p className="text-[12px] text-muted-foreground">
+                        {sc.answered}/{sc.total} perguntas respondidas
                       </p>
                       <div className="grid gap-4 md:grid-cols-2">
                         <div>
@@ -218,10 +214,10 @@ function Relatorios() {
                           </p>
                           {CATEGORIES.map((c) => (
                             <div key={c.id} className="mb-2">
-                              <div className="flex justify-between text-[12px]">
+                              <div className="flex justify-between gap-2 text-[12px]">
                                 <span>{c.short}</span>
                                 <span className="text-muted-foreground">
-                                  {sc.categories[c.id]}
+                                  {sc.categories[c.id]} · {LEVEL_LABEL[sc.level[c.id]]}
                                 </span>
                               </div>
                               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-background">

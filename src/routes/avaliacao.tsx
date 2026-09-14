@@ -14,6 +14,7 @@ import { computeScores, LEVEL_LABEL } from "@/lib/scoring";
 import { validateAccessCode, submitAssessment } from "@/lib/triagem.functions";
 
 export const Route = createFileRoute("/avaliacao")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Responder a avaliação — NeuroVista" },

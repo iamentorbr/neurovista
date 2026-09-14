@@ -3,6 +3,7 @@ import { SiteShell } from "@/components/site-shell";
 import { CATEGORIES, ITEMS } from "@/lib/questions";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "NeuroVista — Triagem de Altas Habilidades, TDAH e autismo" },

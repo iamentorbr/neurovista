@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
@@ -188,12 +188,20 @@ function Painel() {
             <h1 className="text-2xl">Painel da profissional</h1>
             <p className="mt-1 text-[13px] text-muted-foreground">{userEmail}</p>
           </div>
-          <button
-            onClick={() => supabase.auth.signOut()}
-            className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
-          >
-            Sair
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/relatorios"
+              className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
+            >
+              Ver relatórios
+            </Link>
+            <button
+              onClick={() => supabase.auth.signOut()}
+              className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
+            >
+              Sair
+            </button>
+          </div>
         </div>
 
         <div className="glass rounded-3xl border border-border p-6">

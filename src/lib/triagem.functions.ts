@@ -54,7 +54,7 @@ export const submitAssessment = createServerFn({ method: "POST" })
       respondent_age: data.age,
       age_group: data.ageGroup,
       answers: data.answers,
-      scores: data.scores as Record<string, unknown>,
+      scores: JSON.parse(JSON.stringify(data.scores)),
     });
 
     if (insertError) throw new Error("Não foi possível enviar o relatório.");

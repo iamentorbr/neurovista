@@ -151,15 +151,9 @@ function Painel() {
               disabled={busy}
               className="w-full rounded-2xl bg-primary px-6 py-3.5 text-[14px] font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {mode === "login" ? "Entrar" : "Criar conta"}
+              Entrar
             </button>
           </form>
-          <button
-            onClick={() => setMode(mode === "login" ? "signup" : "login")}
-            className="mt-4 text-[13px] text-muted-foreground underline"
-          >
-            {mode === "login" ? "Ainda não tenho conta" : "Já tenho conta"}
-          </button>
           {message && <p className="mt-4 text-[13px] text-destructive">{message}</p>}
         </section>
       </SiteShell>

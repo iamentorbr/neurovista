@@ -11,13 +11,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Questionário preliminar de 40 perguntas sobre Altas Habilidades, TDAH e traços do espectro autista, adaptado para 9–17 anos e adultos. Relatório enviado à psicopedagoga.",
+          "Triagem preliminar com questionário de 40 perguntas e 9 tarefas práticas sobre atenção, funções executivas, memória, raciocínio e aspectos emocionais. Adaptado para 9–17 anos e adultos. Relatório enviado à psicopedagoga.",
       },
       { property: "og:title", content: "NeuroVista — Triagem cognitiva preliminar" },
       {
         property: "og:description",
         content:
-          "Visão preliminar de Altas Habilidades, TDAH e traços do espectro autista para crianças, adolescentes e adultos.",
+          "Visão preliminar de Altas Habilidades, TDAH e traços do espectro autista para crianças, adolescentes e adultos, com questionário e tarefas de desempenho.",
       },
     ],
   }),

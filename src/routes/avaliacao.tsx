@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteShell } from "@/components/site-shell";
+import { downloadSubmissionPdf } from "@/lib/report-pdf";
 import {
   CATEGORIES,
   DOMAINS,

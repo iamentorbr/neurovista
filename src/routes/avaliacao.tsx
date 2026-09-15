@@ -410,6 +410,7 @@ function Avaliacao() {
                   age_group: ageGroup ?? "adulto",
                   scores,
                   tasks,
+                  answers,
                   created_at: new Date().toISOString(),
                 })
               }

@@ -35,6 +35,7 @@ interface Submission {
   age_group: string;
   scores: unknown;
   tasks?: unknown;
+  answers?: unknown;
   created_at: string;
 }
 
@@ -92,7 +93,7 @@ function Painel() {
       supabase
         .from("submissions")
         .select(
-          "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, created_at",
+          "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, created_at",
         )
         .order("created_at", { ascending: false }),
     ]);

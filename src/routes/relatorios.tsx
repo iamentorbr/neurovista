@@ -96,6 +96,7 @@ function Relatorios() {
   const [subs, setSubs] = useState<Submission[]>([]);
   const [open, setOpen] = useState<string | null>(null);
 
+  const [erro, setErro] = useState<string | null>(null);
   const [cliente, setCliente] = useState("");
   const [de, setDe] = useState("");
   const [ate, setAte] = useState("");

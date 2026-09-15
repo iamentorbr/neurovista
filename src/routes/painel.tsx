@@ -297,6 +297,12 @@ function Painel() {
                           Contato: {s.respondent_email}
                         </p>
                       )}
+                      <button
+                        onClick={() => void downloadSubmissionPdf(s)}
+                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground md:col-span-2 md:justify-self-start"
+                      >
+                        Gerar PDF do relatório
+                      </button>
                     </div>
                   )}
                 </div>

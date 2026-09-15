@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { CATEGORIES, ITEMS } from "@/lib/questions";
+import { TASK_META } from "@/lib/tasks/summary";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },

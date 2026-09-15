@@ -117,7 +117,7 @@ function Relatorios() {
     supabase
       .from("submissions")
       .select(
-        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, created_at",
+        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, created_at",
       )
       .order("created_at", { ascending: false })
       .then(({ data }) => setSubs((data as Submission[]) ?? []));

@@ -1,4 +1,4 @@
-import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
 import {
   computeTaskSummary,
@@ -16,8 +16,12 @@ export interface ReportSubmission {
   age_group: string;
   scores: unknown;
   tasks?: unknown;
+  answers?: unknown;
   created_at: string;
 }
+
+export const SCALE_LABEL: Record<number, string> =
+  Object.fromEntries(SCALE.map((s) => [s.value, s.label]));
 
 const M = 44;
 const W = 595.28; // A4 portrait pt

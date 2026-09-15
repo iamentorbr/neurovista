@@ -89,7 +89,9 @@ function Painel() {
         .order("created_at", { ascending: false }),
       supabase
         .from("submissions")
-        .select("id, respondent_name, respondent_email, respondent_age, age_group, scores, created_at")
+        .select(
+          "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, created_at",
+        )
         .order("created_at", { ascending: false }),
     ]);
     setCodes((c as AccessCode[]) ?? []);

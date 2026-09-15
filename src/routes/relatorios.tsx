@@ -156,13 +156,60 @@ function Relatorios() {
               {filtrados.length} de {subs.length} relatórios
             </p>
           </div>
-          <Link
-            to="/painel"
-            className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
-          >
-            Voltar ao painel
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => void downloadOverviewPdf(filtrados, filtroDescricao || undefined)}
+              disabled={filtrados.length === 0}
+              className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              Gerar PDF consolidado
+            </button>
+            <Link
+              to="/painel"
+              className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
+            >
+              Voltar ao painel
+            </Link>
+          </div>
         </div>
+
+        <div className="glass rounded-3xl border border-border p-6">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+            Panorama dos resultados
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="text-2xl">{resumo.total}</p>
+              <p className="text-[12px] text-muted-foreground">avaliações no filtro</p>
+            </div>
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="text-2xl">{resumo.comTarefas}</p>
+              <p className="text-[12px] text-muted-foreground">com tarefas de desempenho</p>
+            </div>
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="text-2xl">{resumo.comTarefas ? resumo.indiceGeral : "—"}</p>
+              <p className="text-[12px] text-muted-foreground">
+                {resumo.comTarefas ? PERF_LEVEL(resumo.indiceGeral) : "índice geral médio"}
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {resumo.categorias.map((c) => (
+              <div key={c.id}>
+                <div className="flex justify-between gap-2 text-[12px]">
+                  <span>{c.short}</span>
+                  <span className="text-muted-foreground">
+                    média {c.media} · {c.elevados} com indicadores expressivos
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-background">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${c.media}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
 
         <div className="glass rounded-3xl border border-border p-6">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">

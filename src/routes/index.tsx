@@ -138,6 +138,37 @@ function Index() {
           habilitado.
         </p>
       </section>
+
+      <section className="glass mt-6 rounded-3xl border border-border p-6 shadow-sm">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Bateria de tarefas de desempenho</h2>
+          <span className="rounded-full bg-accent2/10 px-3 py-1 text-[12px] font-semibold text-accent2">
+            {TASK_META.length} tarefas
+          </span>
+        </div>
+        <p className="mb-5 max-w-3xl text-[14px] leading-relaxed text-muted-foreground">
+          Além do questionário, o respondente pode realizar tarefas interativas inspiradas nos
+          instrumentos clínicos que você já conhece. Cada uma gera métricas objetivas para a
+          psicopedagoga analisar junto com as respostas.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {TASK_META.map((t) => (
+            <div
+              key={t.id}
+              className="rounded-2xl border border-border bg-secondary p-4 transition-colors hover:bg-secondary/80"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[13px] font-semibold">{t.name}</p>
+                <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  {t.minutes} min
+                </span>
+              </div>
+              <p className="mt-1 text-[12px] text-muted-foreground">{t.instrument}</p>
+              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground/80">{t.goal}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </SiteShell>
   );
 }

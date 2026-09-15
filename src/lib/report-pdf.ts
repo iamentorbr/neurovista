@@ -1,0 +1,281 @@
+import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
+import {
+  computeTaskSummary,
+  METRIC_LABEL,
+  PERF_LEVEL,
+  TASK_META,
+  type TaskMap,
+} from "@/lib/tasks/summary";
+
+export interface ReportSubmission {
+  id: string;
+  respondent_name: string;
+  respondent_email: string | null;
+  respondent_age: number | null;
+  age_group: string;
+  scores: unknown;
+  tasks?: unknown;
+  created_at: string;
+}
+
+const M = 44;
+const W = 595.28; // A4 portrait pt
+const H = 841.89;
+const BRAND: [number, number, number] = [92, 110, 200];
+const MUTED: [number, number, number] = [110, 116, 132];
+
+type Doc = import("jspdf").jsPDF;
+
+function slug(s: string) {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
+}
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+class Layout {
+  y = M;
+  constructor(readonly doc: Doc) {}
+
+  space(n: number) {
+    this.y += n;
+    this.check(0);
+  }
+
+  check(need: number) {
+    if (this.y + need > H - M - 24) {
+      this.doc.addPage();
+      this.y = M;
+    }
+  }
+
+  title(text: string) {
+    this.check(30);
+    this.doc.setFont("helvetica", "bold").setFontSize(16).setTextColor(20, 22, 30);
+    this.doc.text(text, M, this.y);
+    this.y += 22;
+  }
+
+  section(text: string) {
+    this.check(34);
+    this.y += 8;
+    this.doc.setFont("helvetica", "bold").setFontSize(10).setTextColor(...BRAND);
+    this.doc.text(text.toUpperCase(), M, this.y);
+    this.y += 6;
+    this.doc.setDrawColor(224, 227, 238).line(M, this.y, W - M, this.y);
+    this.y += 14;
+  }
+
+  text(text: string, opts: { muted?: boolean; size?: number; bold?: boolean } = {}) {
+    const size = opts.size ?? 10;
+    this.doc
+      .setFont("helvetica", opts.bold ? "bold" : "normal")
+      .setFontSize(size)
+      .setTextColor(...(opts.muted ? MUTED : ([30, 33, 44] as [number, number, number])));
+    const lines = this.doc.splitTextToSize(text, W - M * 2) as string[];
+    for (const line of lines) {
+      this.check(size + 4);
+      this.doc.text(line, M, this.y);
+      this.y += size + 4;
+    }
+  }
+
+  bar(label: string, value: number, right: string) {
+    this.check(30);
+    this.doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(30, 33, 44);
+    this.doc.text(label, M, this.y);
+    this.doc.setTextColor(...MUTED);
+    this.doc.text(right, W - M, this.y, { align: "right" });
+    this.y += 6;
+    const width = W - M * 2;
+    this.doc.setFillColor(232, 235, 245).roundedRect(M, this.y, width, 5, 2.5, 2.5, "F");
+    const filled = Math.max(0, Math.min(100, value)) / 100;
+    if (filled > 0) {
+      this.doc
+        .setFillColor(...BRAND)
+        .roundedRect(M, this.y, Math.max(width * filled, 3), 5, 2.5, 2.5, "F");
+    }
+    this.y += 18;
+  }
+
+  footer(note: string) {
+    const pages = this.doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+      this.doc.setPage(p);
+      this.doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...MUTED);
+      this.doc.text(note, M, H - 28);
+      this.doc.text(`${p}/${pages}`, W - M, H - 28, { align: "right" });
+    }
+  }
+}
+
+async function newDoc() {
+  const { jsPDF } = await import("jspdf");
+  return new jsPDF({ unit: "pt", format: "a4" }) as Doc;
+}
+
+const DISCLAIMER =
+  "Este material é uma triagem preliminar de indicadores e não constitui diagnóstico. A interpretação deve ser feita por profissional habilitado, considerando história de vida, observação clínica e instrumentos padronizados.";
+
+/** PDF completo de um relatório individual (questionário + tarefas). */
+export async function downloadSubmissionPdf(sub: ReportSubmission) {
+  const doc = await newDoc();
+  const L = new Layout(doc);
+  const sc = sub.scores as ScoreResult | null;
+  const tasks = (sub.tasks ?? {}) as TaskMap;
+  const summary = computeTaskSummary(tasks);
+
+  L.title("NeuroVista — Relatório preliminar");
+  L.text(
+    `${sub.respondent_name} · ${sub.age_group === "crianca" ? "9 a 17 anos" : "Adulto"}${
+      sub.respondent_age ? ` · ${sub.respondent_age} anos` : ""
+    }`,
+    { muted: true },
+  );
+  L.text(
+    `Aplicação em ${fmtDate(sub.created_at)}${sub.respondent_email ? ` · ${sub.respondent_email}` : ""}`,
+    { muted: true },
+  );
+
+  if (sc) {
+    L.section("Questionário — por bateria");
+    L.text(`${sc.answered} de ${sc.total} perguntas respondidas.`, { muted: true, size: 9 });
+    L.space(6);
+    for (const c of CATEGORIES) {
+      L.bar(c.name, sc.categories[c.id], `${sc.categories[c.id]} · ${LEVEL_LABEL[sc.level[c.id]]}`);
+    }
+
+    L.section("Questionário — por domínio");
+    for (const d of DOMAINS) {
+      L.bar(d.name, sc.domains[d.id] ?? 0, String(sc.domains[d.id] ?? 0));
+    }
+  }
+
+  L.section("Tarefas de desempenho");
+  if (!summary.completed) {
+    L.text("As tarefas de desempenho não foram realizadas nesta avaliação.", { muted: true });
+  } else {
+    L.text(
+      `Índice geral: ${summary.overall} · ${PERF_LEVEL(summary.overall)} — ${summary.completed} de ${summary.total} tarefas concluídas.`,
+    );
+    L.space(6);
+    for (const d of DOMAINS) {
+      const v = summary.domains[d.id];
+      if (v === undefined) continue;
+      L.bar(d.name, v, `${v} · ${PERF_LEVEL(v)}`);
+    }
+
+    if (summary.flags.length) {
+      L.section("Observações de desempenho");
+      for (const f of summary.flags) L.text(`• ${f}`);
+    }
+
+    L.section("Detalhe por tarefa");
+    for (const meta of TASK_META) {
+      const r = tasks[meta.id];
+      if (!r || r.skipped) continue;
+      L.check(46);
+      L.text(`${meta.name} — ${r.score} · ${PERF_LEVEL(r.score)}`, { bold: true });
+      L.text(meta.instrument, { muted: true, size: 9 });
+      const metrics = Object.entries(r.metrics)
+        .map(([k, v]) => `${METRIC_LABEL[k] ?? k}: ${v}`)
+        .join("   ·   ");
+      if (metrics) L.text(metrics, { size: 9 });
+      L.space(4);
+    }
+  }
+
+  L.section("Aviso");
+  L.text(DISCLAIMER, { muted: true, size: 9 });
+  L.footer("NeuroVista · Relatório preliminar — uso profissional");
+
+  doc.save(`relatorio-${slug(sub.respondent_name)}-${sub.created_at.slice(0, 10)}.pdf`);
+}
+
+/** PDF consolidado com todos os relatórios da lista filtrada. */
+export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescricao?: string) {
+  const doc = await newDoc();
+  const L = new Layout(doc);
+
+  L.title("NeuroVista — Relatório consolidado");
+  L.text(`${subs.length} avaliação(ões) · gerado em ${fmtDate(new Date().toISOString())}`, {
+    muted: true,
+  });
+  if (filtroDescricao) L.text(filtroDescricao, { muted: true, size: 9 });
+
+  const withScores = subs
+    .map((s) => s.scores as ScoreResult | null)
+    .filter((s): s is ScoreResult => !!s);
+
+  if (withScores.length) {
+    L.section("Médias por bateria");
+    for (const c of CATEGORIES) {
+      const avg = Math.round(
+        withScores.reduce((a, s) => a + (s.categories[c.id] ?? 0), 0) / withScores.length,
+      );
+      const elevados = withScores.filter((s) => s.level[c.id] === "elevado").length;
+      L.bar(c.name, avg, `média ${avg} · ${elevados} com indicadores expressivos`);
+    }
+  }
+
+  const perf = subs
+    .map((s) => computeTaskSummary((s.tasks ?? {}) as TaskMap))
+    .filter((t) => t.completed > 0);
+  if (perf.length) {
+    L.section("Tarefas de desempenho — média do grupo");
+    const overall = Math.round(perf.reduce((a, t) => a + t.overall, 0) / perf.length);
+    L.text(`Índice geral médio: ${overall} · ${PERF_LEVEL(overall)} (${perf.length} avaliações com tarefas).`);
+    L.space(6);
+    for (const d of DOMAINS) {
+      const vals = perf.map((t) => t.domains[d.id]).filter((v): v is number => v !== undefined);
+      if (!vals.length) continue;
+      const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      L.bar(d.name, avg, String(avg));
+    }
+  }
+
+  L.section("Avaliações");
+  for (const s of subs) {
+    const sc = s.scores as ScoreResult | null;
+    const t = computeTaskSummary((s.tasks ?? {}) as TaskMap);
+    L.check(40);
+    L.text(
+      `${s.respondent_name} — ${fmtDate(s.created_at)} · ${
+        s.age_group === "crianca" ? "9 a 17 anos" : "Adulto"
+      }${s.respondent_age ? ` · ${s.respondent_age} anos` : ""}`,
+      { bold: true },
+    );
+    if (sc) {
+      L.text(
+        CATEGORIES.map((c) => `${c.short}: ${sc.categories[c.id]} (${LEVEL_LABEL[sc.level[c.id]]})`).join(
+          "   ·   ",
+        ),
+        { size: 9 },
+      );
+    }
+    L.text(
+      t.completed
+        ? `Tarefas: índice ${t.overall} · ${t.completed}/${t.total} concluídas`
+        : "Tarefas: não realizadas",
+      { size: 9, muted: true },
+    );
+    L.space(6);
+  }
+
+  L.section("Aviso");
+  L.text(DISCLAIMER, { muted: true, size: 9 });
+  L.footer("NeuroVista · Relatório consolidado — uso profissional");
+
+  doc.save(`relatorios-neurovista-${new Date().toISOString().slice(0, 10)}.pdf`);
+}

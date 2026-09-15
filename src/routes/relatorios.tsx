@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
 import { LEVEL_LABEL } from "@/lib/scoring";
 import { TaskResults } from "@/components/task-results";
-import type { TaskMap } from "@/lib/tasks/summary";
+import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
+import { downloadOverviewPdf, downloadSubmissionPdf } from "@/lib/report-pdf";
 import type { ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/relatorios")({

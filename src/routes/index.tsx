@@ -30,15 +30,16 @@ function Index() {
       <section className="grid gap-6 lg:grid-cols-12">
         <div className="glass panel-shadow rounded-3xl border border-border p-8 lg:col-span-7">
           <span className="inline-block rounded-full bg-brand/10 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
-            Pré-diagnóstico · {CATEGORIES.length} baterias
+            Pré-diagnóstico · questionário + tarefas
           </span>
           <h1 className="mt-5 text-4xl leading-[1.05] font-medium sm:text-5xl">
             Descubra seus traços cognitivos, antes da consulta.
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Um painel preliminar de {ITEMS.length} perguntas que sinaliza possíveis Altas
-            Habilidades, TDAH ou traços do espectro autista — adaptado para crianças (9–17) e
-            adultos (18+). O relatório é enviado à psicopedagoga como visão prévia do cliente.
+            Uma triagem preliminar com {ITEMS.length} perguntas e {TASK_META.length} tarefas
+            práticas que sinaliza possíveis Altas Habilidades, TDAH ou traços do espectro autista
+            — adaptada para crianças (9–17) e adultos (18+). O relatório é enviado à
+            psicopedagoga como visão prévia do cliente.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <span className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[12px] font-medium">
@@ -49,6 +50,9 @@ function Index() {
             </span>
             <span className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[12px] font-medium">
               {ITEMS.length} perguntas
+            </span>
+            <span className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[12px] font-medium">
+              {TASK_META.length} tarefas práticas
             </span>
           </div>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">

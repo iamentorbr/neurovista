@@ -67,8 +67,8 @@ class Layout {
     this.y += 22;
   }
 
-  section(text: string) {
-    this.check(34);
+  section(text: string, need = 0) {
+    this.check(34 + need);
     this.y += 8;
     this.doc.setFont("helvetica", "bold").setFontSize(10).setTextColor(...BRAND);
     this.doc.text(text.toUpperCase(), M, this.y);
@@ -196,7 +196,7 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     }
   }
 
-  L.section("Aviso");
+  L.section("Aviso", 60);
   L.text(DISCLAIMER, { muted: true, size: 9 });
   L.footer("NeuroVista · Relatório preliminar — uso profissional");
 
@@ -273,7 +273,7 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
     L.space(6);
   }
 
-  L.section("Aviso");
+  L.section("Aviso", 60);
   L.text(DISCLAIMER, { muted: true, size: 9 });
   L.footer("NeuroVista · Relatório consolidado — uso profissional");
 

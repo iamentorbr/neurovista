@@ -96,6 +96,7 @@ function Relatorios() {
   const [subs, setSubs] = useState<Submission[]>([]);
   const [open, setOpen] = useState<string | null>(null);
 
+  const [erro, setErro] = useState<string | null>(null);
   const [cliente, setCliente] = useState("");
   const [de, setDe] = useState("");
   const [ate, setAte] = useState("");
@@ -164,6 +165,19 @@ function Relatorios() {
   ]
     .filter(Boolean)
     .join(" · ");
+
+  async function deleteSubmission(s: Submission) {
+    if (!confirm(`Apagar o teste de ${s.respondent_name}? Esta ação não pode ser desfeita.`))
+      return;
+    const { error } = await supabase.from("submissions").delete().eq("id", s.id);
+    if (error) {
+      setErro(error.message);
+      return;
+    }
+    setErro(null);
+    setOpen(null);
+    setSubs((prev) => prev.filter((x) => x.id !== s.id));
+  }
 
   if (!ready) {
     return (
@@ -401,12 +415,21 @@ function Relatorios() {
                           </p>
                         )}
                       </div>
-                      <button
-                        onClick={() => void downloadSubmissionPdf(s)}
-                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
-                      >
-                        Gerar PDF completo (perguntas + tarefas)
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          onClick={() => void downloadSubmissionPdf(s)}
+                          className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
+                        >
+                          Gerar PDF completo (perguntas + tarefas)
+                        </button>
+                        <button
+                          onClick={() => void deleteSubmission(s)}
+                          className="rounded-full border border-destructive px-4 py-2 text-[12px] font-semibold text-destructive"
+                        >
+                          Apagar teste
+                        </button>
+                      </div>
+                      {erro && <p className="text-[12px] text-destructive">{erro}</p>}
                     </div>
                   )}
                 </div>

@@ -121,6 +121,25 @@ function Painel() {
     setBusy(false);
   }
 
+  async function deleteCode(c: AccessCode) {
+    if (!confirm(`Apagar o código ${c.code}? Esta ação não pode ser desfeita.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("access_codes").delete().eq("id", c.id);
+    if (error) setMessage(error.message);
+    await loadData();
+    setBusy(false);
+  }
+
+  async function deleteSubmission(s: Submission) {
+    if (!confirm(`Apagar o teste de ${s.respondent_name}? Esta ação não pode ser desfeita.`))
+      return;
+    setBusy(true);
+    const { error } = await supabase.from("submissions").delete().eq("id", s.id);
+    if (error) setMessage(error.message);
+    await loadData();
+    setBusy(false);
+  }
+
   if (!ready) {
     return (
       <SiteShell>
@@ -222,6 +241,13 @@ function Painel() {
                 <span className={c.used ? "text-muted-foreground" : "font-semibold text-brand"}>
                   {c.used ? "Utilizado" : "Disponível"}
                 </span>
+                <button
+                  onClick={() => void deleteCode(c)}
+                  disabled={busy}
+                  className="rounded-full border border-destructive px-3 py-1 text-[11px] font-semibold text-destructive disabled:opacity-50"
+                >
+                  Apagar
+                </button>
               </div>
             ))}
           </div>
@@ -298,12 +324,21 @@ function Painel() {
                           Contato: {s.respondent_email}
                         </p>
                       )}
-                      <button
-                        onClick={() => void downloadSubmissionPdf(s)}
-                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground md:col-span-2 md:justify-self-start"
-                      >
-                        Gerar PDF do relatório
-                      </button>
+                      <div className="flex flex-wrap gap-2 md:col-span-2">
+                        <button
+                          onClick={() => void downloadSubmissionPdf(s)}
+                          className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
+                        >
+                          Gerar PDF do relatório
+                        </button>
+                        <button
+                          onClick={() => void deleteSubmission(s)}
+                          disabled={busy}
+                          className="rounded-full border border-destructive px-4 py-2 text-[12px] font-semibold text-destructive disabled:opacity-50"
+                        >
+                          Apagar teste
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

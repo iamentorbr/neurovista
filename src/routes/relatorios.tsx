@@ -90,6 +90,35 @@ function Relatorios() {
     });
   }, [subs, cliente, de, ate]);
 
+  const resumo = useMemo(() => {
+    const scores = filtrados
+      .map((s) => s.scores as ScoreResult | null)
+      .filter((s): s is ScoreResult => !!s);
+    const perfs = filtrados
+      .map((s) => computeTaskSummary((s.tasks ?? {}) as TaskMap))
+      .filter((t) => t.completed > 0);
+    const media = (list: number[]) =>
+      list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length) : 0;
+    return {
+      total: filtrados.length,
+      comTarefas: perfs.length,
+      indiceGeral: media(perfs.map((p) => p.overall)),
+      categorias: CATEGORIES.map((c) => ({
+        ...c,
+        media: media(scores.map((s) => s.categories[c.id] ?? 0)),
+        elevados: scores.filter((s) => s.level[c.id] === "elevado").length,
+      })),
+    };
+  }, [filtrados]);
+
+  const filtroDescricao = [
+    cliente.trim() ? `Cliente: ${cliente.trim()}` : null,
+    de ? `De ${new Date(`${de}T00:00:00`).toLocaleDateString("pt-BR")}` : null,
+    ate ? `Até ${new Date(`${ate}T00:00:00`).toLocaleDateString("pt-BR")}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   if (!ready) {
     return (
       <SiteShell>

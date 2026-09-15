@@ -166,6 +166,19 @@ function Relatorios() {
     .filter(Boolean)
     .join(" · ");
 
+  async function deleteSubmission(s: Submission) {
+    if (!confirm(`Apagar o teste de ${s.respondent_name}? Esta ação não pode ser desfeita.`))
+      return;
+    const { error } = await supabase.from("submissions").delete().eq("id", s.id);
+    if (error) {
+      setErro(error.message);
+      return;
+    }
+    setErro(null);
+    setOpen(null);
+    setSubs((prev) => prev.filter((x) => x.id !== s.id));
+  }
+
   if (!ready) {
     return (
       <SiteShell>

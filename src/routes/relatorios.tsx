@@ -382,15 +382,30 @@ function Relatorios() {
                       </div>
                       <div className="rounded-2xl border border-border bg-secondary p-4">
                         <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                          Tarefas de desempenho
+                          Tarefas de desempenho — pontuação por tarefa
                         </p>
                         <TaskResults tasks={(s.tasks ?? {}) as TaskMap} />
+                      </div>
+                      <div className="rounded-2xl border border-border bg-secondary p-4">
+                        <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                          Questionário — pontuação por item
+                        </p>
+                        {s.answers && Object.keys(s.answers as object).length ? (
+                          <ItemAnswers
+                            answers={s.answers as Record<string, number>}
+                            group={s.age_group === "crianca" ? "crianca" : "adulto"}
+                          />
+                        ) : (
+                          <p className="text-[12px] text-muted-foreground">
+                            Respostas item a item não disponíveis nesta avaliação.
+                          </p>
+                        )}
                       </div>
                       <button
                         onClick={() => void downloadSubmissionPdf(s)}
                         className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
                       >
-                        Gerar PDF deste relatório
+                        Gerar PDF completo (perguntas + tarefas)
                       </button>
                     </div>
                   )}

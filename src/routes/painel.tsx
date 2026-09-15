@@ -241,6 +241,13 @@ function Painel() {
                 <span className={c.used ? "text-muted-foreground" : "font-semibold text-brand"}>
                   {c.used ? "Utilizado" : "Disponível"}
                 </span>
+                <button
+                  onClick={() => void deleteCode(c)}
+                  disabled={busy}
+                  className="rounded-full border border-destructive px-3 py-1 text-[11px] font-semibold text-destructive disabled:opacity-50"
+                >
+                  Apagar
+                </button>
               </div>
             ))}
           </div>

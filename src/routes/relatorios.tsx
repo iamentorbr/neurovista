@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
 import { LEVEL_LABEL } from "@/lib/scoring";
 import { TaskResults } from "@/components/task-results";
-import type { TaskMap } from "@/lib/tasks/summary";
+import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
+import { downloadOverviewPdf, downloadSubmissionPdf } from "@/lib/report-pdf";
 import type { ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/relatorios")({
@@ -89,6 +90,35 @@ function Relatorios() {
     });
   }, [subs, cliente, de, ate]);
 
+  const resumo = useMemo(() => {
+    const scores = filtrados
+      .map((s) => s.scores as ScoreResult | null)
+      .filter((s): s is ScoreResult => !!s);
+    const perfs = filtrados
+      .map((s) => computeTaskSummary((s.tasks ?? {}) as TaskMap))
+      .filter((t) => t.completed > 0);
+    const media = (list: number[]) =>
+      list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length) : 0;
+    return {
+      total: filtrados.length,
+      comTarefas: perfs.length,
+      indiceGeral: media(perfs.map((p) => p.overall)),
+      categorias: CATEGORIES.map((c) => ({
+        ...c,
+        media: media(scores.map((s) => s.categories[c.id] ?? 0)),
+        elevados: scores.filter((s) => s.level[c.id] === "elevado").length,
+      })),
+    };
+  }, [filtrados]);
+
+  const filtroDescricao = [
+    cliente.trim() ? `Cliente: ${cliente.trim()}` : null,
+    de ? `De ${new Date(`${de}T00:00:00`).toLocaleDateString("pt-BR")}` : null,
+    ate ? `Até ${new Date(`${ate}T00:00:00`).toLocaleDateString("pt-BR")}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   if (!ready) {
     return (
       <SiteShell>
@@ -126,13 +156,60 @@ function Relatorios() {
               {filtrados.length} de {subs.length} relatórios
             </p>
           </div>
-          <Link
-            to="/painel"
-            className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
-          >
-            Voltar ao painel
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => void downloadOverviewPdf(filtrados, filtroDescricao || undefined)}
+              disabled={filtrados.length === 0}
+              className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              Gerar PDF consolidado
+            </button>
+            <Link
+              to="/painel"
+              className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
+            >
+              Voltar ao painel
+            </Link>
+          </div>
         </div>
+
+        <div className="glass rounded-3xl border border-border p-6">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+            Panorama dos resultados
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="text-2xl">{resumo.total}</p>
+              <p className="text-[12px] text-muted-foreground">avaliações no filtro</p>
+            </div>
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="text-2xl">{resumo.comTarefas}</p>
+              <p className="text-[12px] text-muted-foreground">com tarefas de desempenho</p>
+            </div>
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="text-2xl">{resumo.comTarefas ? resumo.indiceGeral : "—"}</p>
+              <p className="text-[12px] text-muted-foreground">
+                {resumo.comTarefas ? PERF_LEVEL(resumo.indiceGeral) : "índice geral médio"}
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {resumo.categorias.map((c) => (
+              <div key={c.id}>
+                <div className="flex justify-between gap-2 text-[12px]">
+                  <span>{c.short}</span>
+                  <span className="text-muted-foreground">
+                    média {c.media} · {c.elevados} com indicadores expressivos
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-background">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${c.media}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
 
         <div className="glass rounded-3xl border border-border p-6">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
@@ -263,6 +340,12 @@ function Relatorios() {
                         </p>
                         <TaskResults tasks={(s.tasks ?? {}) as TaskMap} />
                       </div>
+                      <button
+                        onClick={() => void downloadSubmissionPdf(s)}
+                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
+                      >
+                        Gerar PDF deste relatório
+                      </button>
                     </div>
                   )}
                 </div>

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { downloadSubmissionPdf } from "@/lib/report-pdf";
 import type { ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/painel")({
@@ -33,6 +34,7 @@ interface Submission {
   respondent_age: number | null;
   age_group: string;
   scores: unknown;
+  tasks?: unknown;
   created_at: string;
 }
 
@@ -89,7 +91,9 @@ function Painel() {
         .order("created_at", { ascending: false }),
       supabase
         .from("submissions")
-        .select("id, respondent_name, respondent_email, respondent_age, age_group, scores, created_at")
+        .select(
+          "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, created_at",
+        )
         .order("created_at", { ascending: false }),
     ]);
     setCodes((c as AccessCode[]) ?? []);
@@ -293,6 +297,12 @@ function Painel() {
                           Contato: {s.respondent_email}
                         </p>
                       )}
+                      <button
+                        onClick={() => void downloadSubmissionPdf(s)}
+                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground md:col-span-2 md:justify-self-start"
+                      >
+                        Gerar PDF do relatório
+                      </button>
                     </div>
                   )}
                 </div>

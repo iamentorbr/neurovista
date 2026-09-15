@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteShell } from "@/components/site-shell";
+import { downloadSubmissionPdf } from "@/lib/report-pdf";
 import {
   CATEGORIES,
   DOMAINS,
@@ -399,6 +400,23 @@ function Avaliacao() {
               A psicopedagoga já recebeu este relatório no painel dela. Os valores abaixo indicam a
               intensidade dos indicadores relatados, de 0 a 100 — não são diagnóstico.
             </p>
+            <button
+              onClick={() =>
+                void downloadSubmissionPdf({
+                  id: "local",
+                  respondent_name: name,
+                  respondent_email: email || null,
+                  respondent_age: Number(age) || null,
+                  age_group: ageGroup ?? "adulto",
+                  scores,
+                  tasks,
+                  created_at: new Date().toISOString(),
+                })
+              }
+              className="mt-6 rounded-2xl bg-primary px-6 py-3 text-[13px] font-semibold text-primary-foreground"
+            >
+              Baixar PDF do resultado
+            </button>
           </div>
 
           <div className="glass rounded-3xl border border-border p-6">

@@ -118,8 +118,8 @@ function Index() {
               d: "As perguntas mudam conforme o respondente: responsável de criança/adolescente (9–17) ou adulto (18+).",
             },
             {
-              t: "3 · 40 perguntas, uma por vez",
-              d: "Escala de frequência simples, com progresso salvo na tela enquanto você responde.",
+              t: `3 · ${ITEMS.length} perguntas + ${TASK_META.length} tarefas`,
+              d: "Questionário por escala de frequência seguido de tarefas visuais, de atenção, memória, fluência e raciocínio. Você pode pular tarefas, se preferir.",
             },
             {
               t: "4 · Relatório preliminar",

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { downloadSubmissionPdf } from "@/lib/report-pdf";
 import type { ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/painel")({
@@ -33,6 +34,7 @@ interface Submission {
   respondent_age: number | null;
   age_group: string;
   scores: unknown;
+  tasks?: unknown;
   created_at: string;
 }
 

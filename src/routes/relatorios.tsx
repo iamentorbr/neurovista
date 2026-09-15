@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL } from "@/lib/scoring";
 import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
@@ -38,7 +38,53 @@ interface Submission {
   age_group: string;
   scores: unknown;
   tasks: unknown;
+  answers: unknown;
   created_at: string;
+}
+
+const SCALE_LABEL: Record<number, string> = Object.fromEntries(
+  SCALE.map((s) => [s.value, s.label]),
+);
+
+function ItemAnswers({
+  answers,
+  group,
+}: {
+  answers: Record<string, number>;
+  group: AgeGroup;
+}) {
+  return (
+    <div className="space-y-4">
+      {CATEGORIES.map((c) => {
+        const items = ITEMS.filter((i) => i.category === c.id);
+        return (
+          <div key={c.id}>
+            <p className="text-[12px] font-semibold">{c.name}</p>
+            <ul className="mt-2 space-y-1">
+              {items.map((it, idx) => {
+                const v = answers[it.id];
+                const dom = DOMAINS.find((d) => d.id === it.domain)?.name ?? it.domain;
+                return (
+                  <li
+                    key={it.id}
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border/60 py-1 text-[12px]"
+                  >
+                    <span className="flex-1 min-w-48">
+                      {idx + 1}. {itemText(it, group)}
+                      <span className="ml-2 text-muted-foreground">· {dom}</span>
+                    </span>
+                    <span className="text-muted-foreground">
+                      {v === undefined ? "sem resposta" : `${v}/3 · ${SCALE_LABEL[v] ?? ""}`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 const inputCls =

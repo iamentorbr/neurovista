@@ -60,13 +60,15 @@ function Index() {
               to="/avaliacao"
               className="rounded-2xl bg-primary px-6 py-3.5 text-center text-[14px] font-semibold text-primary-foreground shadow-lg"
             >
-              Pagar R$ 97 e responder
+              Tenho um código de acesso
             </Link>
             <a
-              href="#como-funciona"
+              href="https://wa.me/5518981191162?text=Ol%C3%A1!%20Quero%20realizar%20o%20pr%C3%A9-diagn%C3%B3stico."
+              target="_blank"
+              rel="noopener noreferrer"
               className="glass rounded-2xl border border-border px-6 py-3.5 text-center text-[14px] font-semibold"
             >
-              Ver como funciona
+              Quero realizar o pré-diagnóstico
             </a>
           </div>
         </div>

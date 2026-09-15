@@ -12,6 +12,10 @@ import {
 } from "@/lib/questions";
 import { computeScores, LEVEL_LABEL } from "@/lib/scoring";
 import { validateAccessCode, submitAssessment } from "@/lib/triagem.functions";
+import { TaskRenderer } from "@/components/tasks";
+import { TaskResults } from "@/components/task-results";
+import { computeTaskSummary, TASK_META, type TaskMap } from "@/lib/tasks/summary";
+import type { TaskResult } from "@/lib/tasks/types";
 
 export const Route = createFileRoute("/avaliacao")({
   staticData: { sitemap: true },
@@ -33,7 +37,7 @@ export const Route = createFileRoute("/avaliacao")({
   component: Avaliacao,
 });
 
-type Step = "codigo" | "perfil" | "questionario" | "resultado";
+type Step = "codigo" | "perfil" | "questionario" | "tarefas" | "resultado";
 
 function Avaliacao() {
   const validate = useServerFn(validateAccessCode);
@@ -51,6 +55,8 @@ function Avaliacao() {
 
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [tasks, setTasks] = useState<TaskMap>({});
+  const [taskIdx, setTaskIdx] = useState(-1);
 
   const scores = useMemo(() => computeScores(answers), [answers]);
   const current = ITEMS[index];
@@ -95,7 +101,7 @@ function Avaliacao() {
     if (index < ITEMS.length - 1) setIndex(index + 1);
   }
 
-  async function finish() {
+  async function finish(finalTasks: TaskMap = tasks) {
     setBusy(true);
     setError(null);
     try {
@@ -108,6 +114,8 @@ function Avaliacao() {
           ageGroup: ageGroup!,
           answers,
           scores: computeScores(answers) as unknown as Record<string, unknown>,
+          tasks: finalTasks as unknown as Record<string, unknown>,
+          taskSummary: computeTaskSummary(finalTasks) as unknown as Record<string, unknown>,
         },
       });
       if (!res.ok) setError(res.reason);
@@ -116,6 +124,17 @@ function Avaliacao() {
       setError("Não foi possível enviar o relatório. Tente novamente.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  function completeTask(result: TaskResult) {
+    const next = { ...tasks, [result.id]: result };
+    setTasks(next);
+    if (taskIdx >= TASK_META.length - 1) {
+      setTaskIdx(TASK_META.length);
+      void finish(next);
+    } else {
+      setTaskIdx(taskIdx + 1);
     }
   }
 
@@ -262,11 +281,11 @@ function Avaliacao() {
             </button>
             {index === ITEMS.length - 1 ? (
               <button
-                onClick={finish}
-                disabled={busy || Object.keys(answers).length < ITEMS.length}
+                onClick={() => setStep("tarefas")}
+                disabled={Object.keys(answers).length < ITEMS.length}
                 className="rounded-2xl bg-primary px-6 py-3 text-[14px] font-semibold text-primary-foreground disabled:opacity-50"
               >
-                {busy ? "Enviando…" : "Finalizar e enviar"}
+                Ir para as tarefas
               </button>
             ) : (
               <button
@@ -281,6 +300,93 @@ function Avaliacao() {
           {error && <p className="mt-4 text-[13px] text-destructive">{error}</p>}
         </section>
       )}
+
+      {step === "tarefas" && ageGroup && (
+        <section className="glass panel-shadow mx-auto max-w-2xl rounded-3xl border border-border p-8">
+          {taskIdx === -1 && (
+            <div>
+              <span className="text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
+                Etapa 4 · Tarefas de desempenho
+              </span>
+              <h1 className="mt-4 text-3xl leading-tight">Agora as tarefas práticas</h1>
+              <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
+                São {TASK_META.length} tarefas curtas — visuais, gráficas, de memória e de
+                raciocínio matemático — que medem o desempenho real, e não apenas a percepção.
+                Leva cerca de 30 minutos no total. Faça em lugar silencioso, sem interrupções e
+                sem calculadora.
+              </p>
+              <ul className="mt-5 space-y-2">
+                {TASK_META.map((t, i) => (
+                  <li
+                    key={t.id}
+                    className="rounded-2xl border border-border bg-secondary p-4 text-[13px]"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-semibold">
+                        {i + 1}. {t.name}
+                      </span>
+                      <span className="text-[12px] text-muted-foreground">~{t.minutes} min</span>
+                    </div>
+                    <p className="mt-1 text-[12px] text-muted-foreground">
+                      {t.instrument} · {t.goal}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => setTaskIdx(0)}
+                  className="rounded-2xl bg-primary px-6 py-3 text-[14px] font-semibold text-primary-foreground"
+                >
+                  Começar as tarefas
+                </button>
+                <button
+                  onClick={() => void finish()}
+                  disabled={busy}
+                  className="text-[13px] text-muted-foreground underline disabled:opacity-50"
+                >
+                  {busy ? "Enviando…" : "Pular e enviar só o questionário"}
+                </button>
+              </div>
+              {error && <p className="mt-4 text-[13px] text-destructive">{error}</p>}
+            </div>
+          )}
+
+          {taskIdx >= 0 && taskIdx < TASK_META.length && (
+            <div>
+              <div className="mb-5 flex items-center justify-between text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                <span>
+                  Tarefa {taskIdx + 1} de {TASK_META.length}
+                </span>
+                <button
+                  onClick={() => {
+                    const meta = TASK_META[taskIdx]!;
+                    completeTask({ id: meta.id, score: 0, metrics: {}, skipped: true });
+                  }}
+                  className="text-[11px] font-medium tracking-normal normal-case underline"
+                >
+                  Pular esta tarefa
+                </button>
+              </div>
+              <TaskRenderer
+                key={TASK_META[taskIdx]!.id}
+                id={TASK_META[taskIdx]!.id}
+                ageGroup={ageGroup}
+                onDone={(r) =>
+                  completeTask({ id: TASK_META[taskIdx]!.id, score: r.score, metrics: r.metrics })
+                }
+              />
+            </div>
+          )}
+
+          {taskIdx >= TASK_META.length && (
+            <p className="text-center text-[14px] text-muted-foreground">
+              {error ?? "Enviando seu relatório completo…"}
+            </p>
+          )}
+        </section>
+      )}
+
 
       {step === "resultado" && (
         <section className="space-y-4">
@@ -341,6 +447,15 @@ function Avaliacao() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="glass rounded-3xl border border-border p-6">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+              Tarefas de desempenho
+            </p>
+            <div className="mt-4">
+              <TaskResults tasks={tasks} />
             </div>
           </div>
         </section>

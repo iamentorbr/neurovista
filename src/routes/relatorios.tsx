@@ -4,6 +4,8 @@ import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
 import { LEVEL_LABEL } from "@/lib/scoring";
+import { TaskResults } from "@/components/task-results";
+import type { TaskMap } from "@/lib/tasks/summary";
 import type { ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/relatorios")({
@@ -34,6 +36,7 @@ interface Submission {
   respondent_age: number | null;
   age_group: string;
   scores: unknown;
+  tasks: unknown;
   created_at: string;
 }
 
@@ -67,7 +70,7 @@ function Relatorios() {
     supabase
       .from("submissions")
       .select(
-        "id, respondent_name, respondent_email, respondent_age, age_group, scores, created_at",
+        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, created_at",
       )
       .order("created_at", { ascending: false })
       .then(({ data }) => setSubs((data as Submission[]) ?? []));
@@ -253,6 +256,12 @@ function Relatorios() {
                             Contato: {s.respondent_email}
                           </p>
                         )}
+                      </div>
+                      <div className="rounded-2xl border border-border bg-secondary p-4">
+                        <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                          Tarefas de desempenho
+                        </p>
+                        <TaskResults tasks={(s.tasks ?? {}) as TaskMap} />
                       </div>
                     </div>
                   )}

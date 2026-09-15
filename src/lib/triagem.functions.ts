@@ -30,6 +30,8 @@ const SubmitInput = z.object({
   ageGroup: z.enum(["crianca", "adulto"]),
   answers: z.record(z.string(), z.number().int().min(0).max(3)),
   scores: z.record(z.string(), z.unknown()),
+  tasks: z.record(z.string(), z.unknown()).optional(),
+  taskSummary: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const submitAssessment = createServerFn({ method: "POST" })
@@ -55,6 +57,8 @@ export const submitAssessment = createServerFn({ method: "POST" })
       age_group: data.ageGroup,
       answers: data.answers,
       scores: JSON.parse(JSON.stringify(data.scores)),
+      tasks: JSON.parse(JSON.stringify(data.tasks ?? {})),
+      task_summary: JSON.parse(JSON.stringify(data.taskSummary ?? {})),
     });
 
     if (insertError) throw new Error("Não foi possível enviar o relatório.");

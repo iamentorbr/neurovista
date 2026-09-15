@@ -1,4 +1,4 @@
-import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
 import {
   computeTaskSummary,
@@ -16,8 +16,12 @@ export interface ReportSubmission {
   age_group: string;
   scores: unknown;
   tasks?: unknown;
+  answers?: unknown;
   created_at: string;
 }
+
+export const SCALE_LABEL: Record<number, string> =
+  Object.fromEntries(SCALE.map((s) => [s.value, s.label]));
 
 const M = 44;
 const W = 595.28; // A4 portrait pt
@@ -159,6 +163,37 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     L.section("Questionário — por domínio");
     for (const d of DOMAINS) {
       L.bar(d.name, sc.domains[d.id] ?? 0, String(sc.domains[d.id] ?? 0));
+    }
+  }
+
+  const answers = (sub.answers ?? null) as Record<string, number> | null;
+  if (answers && Object.keys(answers).length) {
+    const group: AgeGroup = sub.age_group === "crianca" ? "crianca" : "adulto";
+    L.section("Questionário — pontuação por item");
+    L.text("Cada item vale de 0 a 3 pontos, conforme a frequência relatada.", {
+      muted: true,
+      size: 9,
+    });
+    L.space(4);
+    for (const c of CATEGORIES) {
+      const items = ITEMS.filter((i) => i.category === c.id);
+      L.check(40);
+      L.space(4);
+      L.text(c.name, { bold: true, size: 10 });
+      let n = 0;
+      for (const it of items) {
+        n += 1;
+        const v = answers[it.id];
+        const dom = DOMAINS.find((d) => d.id === it.domain)?.name ?? it.domain;
+        L.text(`${n}. ${itemText(it, group)}`, { size: 9 });
+        L.text(
+          v === undefined
+            ? `   Sem resposta · ${dom}`
+            : `   ${v}/3 — ${SCALE_LABEL[v] ?? ""} · ${dom}`,
+          { size: 9, muted: true },
+        );
+      }
+      L.space(4);
     }
   }
 

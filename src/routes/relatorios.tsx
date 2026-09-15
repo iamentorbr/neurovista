@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, DOMAINS } from "@/lib/questions";
+import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL } from "@/lib/scoring";
 import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
@@ -38,7 +38,53 @@ interface Submission {
   age_group: string;
   scores: unknown;
   tasks: unknown;
+  answers: unknown;
   created_at: string;
+}
+
+const SCALE_LABEL: Record<number, string> = Object.fromEntries(
+  SCALE.map((s) => [s.value, s.label]),
+);
+
+function ItemAnswers({
+  answers,
+  group,
+}: {
+  answers: Record<string, number>;
+  group: AgeGroup;
+}) {
+  return (
+    <div className="space-y-4">
+      {CATEGORIES.map((c) => {
+        const items = ITEMS.filter((i) => i.category === c.id);
+        return (
+          <div key={c.id}>
+            <p className="text-[12px] font-semibold">{c.name}</p>
+            <ul className="mt-2 space-y-1">
+              {items.map((it, idx) => {
+                const v = answers[it.id];
+                const dom = DOMAINS.find((d) => d.id === it.domain)?.name ?? it.domain;
+                return (
+                  <li
+                    key={it.id}
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border/60 py-1 text-[12px]"
+                  >
+                    <span className="flex-1 min-w-48">
+                      {idx + 1}. {itemText(it, group)}
+                      <span className="ml-2 text-muted-foreground">· {dom}</span>
+                    </span>
+                    <span className="text-muted-foreground">
+                      {v === undefined ? "sem resposta" : `${v}/3 · ${SCALE_LABEL[v] ?? ""}`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 const inputCls =
@@ -71,7 +117,7 @@ function Relatorios() {
     supabase
       .from("submissions")
       .select(
-        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, created_at",
+        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, created_at",
       )
       .order("created_at", { ascending: false })
       .then(({ data }) => setSubs((data as Submission[]) ?? []));
@@ -336,15 +382,30 @@ function Relatorios() {
                       </div>
                       <div className="rounded-2xl border border-border bg-secondary p-4">
                         <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                          Tarefas de desempenho
+                          Tarefas de desempenho — pontuação por tarefa
                         </p>
                         <TaskResults tasks={(s.tasks ?? {}) as TaskMap} />
+                      </div>
+                      <div className="rounded-2xl border border-border bg-secondary p-4">
+                        <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                          Questionário — pontuação por item
+                        </p>
+                        {s.answers && Object.keys(s.answers as object).length ? (
+                          <ItemAnswers
+                            answers={s.answers as Record<string, number>}
+                            group={s.age_group === "crianca" ? "crianca" : "adulto"}
+                          />
+                        ) : (
+                          <p className="text-[12px] text-muted-foreground">
+                            Respostas item a item não disponíveis nesta avaliação.
+                          </p>
+                        )}
                       </div>
                       <button
                         onClick={() => void downloadSubmissionPdf(s)}
                         className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
                       >
-                        Gerar PDF deste relatório
+                        Gerar PDF completo (perguntas + tarefas)
                       </button>
                     </div>
                   )}

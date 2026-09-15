@@ -76,6 +76,8 @@ export type Database = {
           respondent_email: string | null
           respondent_name: string
           scores: Json
+          task_summary: Json
+          tasks: Json
         }
         Insert: {
           access_code_id?: string | null
@@ -87,6 +89,8 @@ export type Database = {
           respondent_email?: string | null
           respondent_name: string
           scores?: Json
+          task_summary?: Json
+          tasks?: Json
         }
         Update: {
           access_code_id?: string | null
@@ -98,6 +102,8 @@ export type Database = {
           respondent_email?: string | null
           respondent_name?: string
           scores?: Json
+          task_summary?: Json
+          tasks?: Json
         }
         Relationships: [
           {

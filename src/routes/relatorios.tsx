@@ -340,6 +340,12 @@ function Relatorios() {
                         </p>
                         <TaskResults tasks={(s.tasks ?? {}) as TaskMap} />
                       </div>
+                      <button
+                        onClick={() => void downloadSubmissionPdf(s)}
+                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
+                      >
+                        Gerar PDF deste relatório
+                      </button>
                     </div>
                   )}
                 </div>

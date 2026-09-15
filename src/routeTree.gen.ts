@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
 import { Route as PainelRouteImport } from './routes/painel'
+import { Route as PsiRouteImport } from './routes/psi'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 
@@ -30,6 +31,11 @@ const PainelRoute = PainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PsiRoute = PsiRouteImport.update({
+  id: '/psi',
+  path: '/psi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/avaliacao': typeof AvaliacaoRoute
   '/painel': typeof PainelRoute
+  '/psi': typeof PsiRoute
   '/relatorios': typeof RelatoriosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/avaliacao': typeof AvaliacaoRoute
   '/painel': typeof PainelRoute
+  '/psi': typeof PsiRoute
   '/relatorios': typeof RelatoriosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -60,22 +68,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/avaliacao': typeof AvaliacaoRoute
   '/painel': typeof PainelRoute
+  '/psi': typeof PsiRoute
   '/relatorios': typeof RelatoriosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/avaliacao' | '/painel' | '/relatorios' | '/sitemap.xml'
+  fullPaths:
+    '/' | '/avaliacao' | '/painel' | '/psi' | '/relatorios' | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/avaliacao' | '/painel' | '/relatorios' | '/sitemap.xml'
+  to: '/' | '/avaliacao' | '/painel' | '/psi' | '/relatorios' | '/sitemap.xml'
   id:
-    '__root__' | '/' | '/avaliacao' | '/painel' | '/relatorios' | '/sitemap.xml'
+    | '__root__'
+    | '/'
+    | '/avaliacao'
+    | '/painel'
+    | '/psi'
+    | '/relatorios'
+    | '/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AvaliacaoRoute: typeof AvaliacaoRoute
   PainelRoute: typeof PainelRoute
+  PsiRoute: typeof PsiRoute
   RelatoriosRoute: typeof RelatoriosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -103,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/psi': {
+      id: '/psi'
+      path: '/psi'
+      fullPath: '/psi'
+      preLoaderRoute: typeof PsiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/relatorios': {
       id: '/relatorios'
       path: '/relatorios'
@@ -124,6 +148,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AvaliacaoRoute: AvaliacaoRoute,
   PainelRoute: PainelRoute,
+  PsiRoute: PsiRoute,
   RelatoriosRoute: RelatoriosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { CATEGORIES, ITEMS } from "@/lib/questions";
+import { TASK_META } from "@/lib/tasks/summary";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -10,13 +11,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Questionário preliminar de 40 perguntas sobre Altas Habilidades, TDAH e traços do espectro autista, adaptado para 9–17 anos e adultos. Relatório enviado à psicopedagoga.",
+          "Triagem preliminar com questionário de 40 perguntas e 9 tarefas práticas sobre atenção, funções executivas, memória, raciocínio e aspectos emocionais. Adaptado para 9–17 anos e adultos. Relatório enviado à psicopedagoga.",
       },
       { property: "og:title", content: "NeuroVista — Triagem cognitiva preliminar" },
       {
         property: "og:description",
         content:
-          "Visão preliminar de Altas Habilidades, TDAH e traços do espectro autista para crianças, adolescentes e adultos.",
+          "Visão preliminar de Altas Habilidades, TDAH e traços do espectro autista para crianças, adolescentes e adultos, com questionário e tarefas de desempenho.",
       },
     ],
   }),
@@ -29,15 +30,16 @@ function Index() {
       <section className="grid gap-6 lg:grid-cols-12">
         <div className="glass panel-shadow rounded-3xl border border-border p-8 lg:col-span-7">
           <span className="inline-block rounded-full bg-brand/10 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
-            Pré-diagnóstico · {CATEGORIES.length} baterias
+            Pré-diagnóstico · questionário + tarefas
           </span>
           <h1 className="mt-5 text-4xl leading-[1.05] font-medium sm:text-5xl">
             Descubra seus traços cognitivos, antes da consulta.
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Um painel preliminar de {ITEMS.length} perguntas que sinaliza possíveis Altas
-            Habilidades, TDAH ou traços do espectro autista — adaptado para crianças (9–17) e
-            adultos (18+). O relatório é enviado à psicopedagoga como visão prévia do cliente.
+            Uma triagem preliminar com {ITEMS.length} perguntas e {TASK_META.length} tarefas
+            práticas que sinaliza possíveis Altas Habilidades, TDAH ou traços do espectro autista
+            — adaptada para crianças (9–17) e adultos (18+). O relatório é enviado à
+            psicopedagoga como visão prévia do cliente.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <span className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[12px] font-medium">
@@ -48,6 +50,9 @@ function Index() {
             </span>
             <span className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[12px] font-medium">
               {ITEMS.length} perguntas
+            </span>
+            <span className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[12px] font-medium">
+              {TASK_META.length} tarefas práticas
             </span>
           </div>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -113,8 +118,8 @@ function Index() {
               d: "As perguntas mudam conforme o respondente: responsável de criança/adolescente (9–17) ou adulto (18+).",
             },
             {
-              t: "3 · 40 perguntas, uma por vez",
-              d: "Escala de frequência simples, com progresso salvo na tela enquanto você responde.",
+              t: `3 · ${ITEMS.length} perguntas + ${TASK_META.length} tarefas`,
+              d: "Questionário por escala de frequência seguido de tarefas visuais, de atenção, memória, fluência e raciocínio. Você pode pular tarefas, se preferir.",
             },
             {
               t: "4 · Relatório preliminar",
@@ -132,6 +137,37 @@ function Index() {
           diagnóstico. A confirmação de qualquer condição depende de avaliação com profissional
           habilitado.
         </p>
+      </section>
+
+      <section className="glass mt-6 rounded-3xl border border-border p-6 shadow-sm">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Bateria de tarefas de desempenho</h2>
+          <span className="rounded-full bg-accent2/10 px-3 py-1 text-[12px] font-semibold text-accent2">
+            {TASK_META.length} tarefas
+          </span>
+        </div>
+        <p className="mb-5 max-w-3xl text-[14px] leading-relaxed text-muted-foreground">
+          Além do questionário, o respondente pode realizar tarefas interativas inspiradas nos
+          instrumentos clínicos que você já conhece. Cada uma gera métricas objetivas para a
+          psicopedagoga analisar junto com as respostas.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {TASK_META.map((t) => (
+            <div
+              key={t.id}
+              className="rounded-2xl border border-border bg-secondary p-4 transition-colors hover:bg-secondary/80"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[13px] font-semibold">{t.name}</p>
+                <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  {t.minutes} min
+                </span>
+              </div>
+              <p className="mt-1 text-[12px] text-muted-foreground">{t.instrument}</p>
+              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground/80">{t.goal}</p>
+            </div>
+          ))}
+        </div>
       </section>
     </SiteShell>
   );

@@ -317,12 +317,21 @@ function Painel() {
                           Contato: {s.respondent_email}
                         </p>
                       )}
-                      <button
-                        onClick={() => void downloadSubmissionPdf(s)}
-                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground md:col-span-2 md:justify-self-start"
-                      >
-                        Gerar PDF do relatório
-                      </button>
+                      <div className="flex flex-wrap gap-2 md:col-span-2">
+                        <button
+                          onClick={() => void downloadSubmissionPdf(s)}
+                          className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
+                        >
+                          Gerar PDF do relatório
+                        </button>
+                        <button
+                          onClick={() => void deleteSubmission(s)}
+                          disabled={busy}
+                          className="rounded-full border border-destructive px-4 py-2 text-[12px] font-semibold text-destructive disabled:opacity-50"
+                        >
+                          Apagar teste
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

@@ -121,6 +121,25 @@ function Painel() {
     setBusy(false);
   }
 
+  async function deleteCode(c: AccessCode) {
+    if (!confirm(`Apagar o código ${c.code}? Esta ação não pode ser desfeita.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("access_codes").delete().eq("id", c.id);
+    if (error) setMessage(error.message);
+    await loadData();
+    setBusy(false);
+  }
+
+  async function deleteSubmission(s: Submission) {
+    if (!confirm(`Apagar o teste de ${s.respondent_name}? Esta ação não pode ser desfeita.`))
+      return;
+    setBusy(true);
+    const { error } = await supabase.from("submissions").delete().eq("id", s.id);
+    if (error) setMessage(error.message);
+    await loadData();
+    setBusy(false);
+  }
+
   if (!ready) {
     return (
       <SiteShell>

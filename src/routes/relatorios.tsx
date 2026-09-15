@@ -401,12 +401,21 @@ function Relatorios() {
                           </p>
                         )}
                       </div>
-                      <button
-                        onClick={() => void downloadSubmissionPdf(s)}
-                        className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
-                      >
-                        Gerar PDF completo (perguntas + tarefas)
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          onClick={() => void downloadSubmissionPdf(s)}
+                          className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground"
+                        >
+                          Gerar PDF completo (perguntas + tarefas)
+                        </button>
+                        <button
+                          onClick={() => void deleteSubmission(s)}
+                          className="rounded-full border border-destructive px-4 py-2 text-[12px] font-semibold text-destructive"
+                        >
+                          Apagar teste
+                        </button>
+                      </div>
+                      {erro && <p className="text-[12px] text-destructive">{erro}</p>}
                     </div>
                   )}
                 </div>

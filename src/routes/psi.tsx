@@ -113,17 +113,16 @@ function PsiPage() {
             <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
               Seu investimento
             </p>
-            <p className="mt-3 font-display text-3xl font-semibold">
-              R$ 97
-              <span className="text-[13px] font-normal text-muted-foreground">
-                {" "}
-                por avaliação
-              </span>
+            <p className="mt-3 font-display text-2xl leading-snug font-semibold">
+              Planos criados especialmente para sua demanda
+            </p>
+            <p className="mt-2 text-[13px] font-semibold text-brand">
+              A partir de 30 testes
             </p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-              Sem mensalidade e sem fidelidade: você cobra do cliente o valor que
-              definir e utiliza o NeuroVista quantas vezes precisar, avaliação por
-              avaliação.
+              Montamos um plano sob medida para o volume e a rotina do seu
+              consultório. Fale com a nossa equipe e receba uma proposta
+              personalizada.
             </p>
             <a
               href={WHATSAPP}

@@ -191,7 +191,7 @@ function PsiPage() {
           {[
             {
               t: "1 · Cliente paga, você libera",
-              d: "Recebido o valor combinado (sugestão: R$ 97), você gera um código de acesso único no painel e envia ao cliente por WhatsApp ou e-mail.",
+              d: "Combinado o plano com o cliente, você gera um código de acesso único no painel e envia ao cliente por WhatsApp ou e-mail.",
             },
             {
               t: "2 · Cliente responde em casa",

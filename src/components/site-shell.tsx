@@ -24,6 +24,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
             >
               Iniciar avaliação · R$ 97
             </Link>
+            <Link to="/psi" className="text-[12px] font-medium text-muted-foreground">
+              PSI, USE NeuroVista
+            </Link>
             <Link to="/painel" className="text-[12px] font-medium text-muted-foreground">
               Área da profissional
             </Link>

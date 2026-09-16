@@ -19,12 +19,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex items-center gap-3">
             <Link
-              to="/avaliacao"
-              className="hidden rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground sm:inline"
+              to="/psi"
+              className="rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-primary-foreground shadow-sm"
             >
-              Iniciar avaliação · R$ 97
-            </Link>
-            <Link to="/psi" className="text-[12px] font-medium text-muted-foreground">
               PSI, USE NeuroVista
             </Link>
             <Link to="/painel" className="text-[12px] font-medium text-muted-foreground">

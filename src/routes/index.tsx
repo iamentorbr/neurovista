@@ -112,8 +112,8 @@ function Index() {
         <div className="grid gap-4 md:grid-cols-2">
           {[
             {
-              t: "1 · Pagamento de R$ 97",
-              d: "Após a confirmação, a psicopedagoga envia um código de acesso único, válido para um questionário.",
+              t: "1 · Solicite seu acesso",
+              d: "Fale com a sua terapeuta e solicite um código, ou entre em contato e solicite acesso individual.",
             },
             {
               t: "2 · Perfil e faixa etária",

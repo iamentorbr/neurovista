@@ -148,8 +148,8 @@ function Avaliacao() {
           </span>
           <h1 className="mt-4 text-3xl leading-tight">Informe seu código de acesso</h1>
           <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-            O código é enviado pela psicopedagoga após a confirmação do pagamento de R$ 97. Cada
-            código libera um questionário.
+            Fale com a sua terapeuta e solicite um código, ou entre em contato e solicite acesso
+            individual. Cada código libera um questionário.
           </p>
           <form onSubmit={handleCode} className="mt-6 space-y-3">
             <input

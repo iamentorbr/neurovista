@@ -8,7 +8,6 @@ import {
   MELHORA_OPCOES,
   MOTIVO_CAMPOS,
   PREJUIZO_OPCOES,
-  PREJUIZO_OPCOES as _P,
   SENSORIAL,
   SUBSTANCIAS,
   TIMELINE_PERIODOS,
@@ -17,8 +16,6 @@ import {
   type IntakeData,
 } from "@/lib/intake";
 import type { AgeGroup } from "@/lib/questions";
-
-void _P;
 
 const field =
   "w-full rounded-2xl border border-border bg-input px-4 py-3 text-[14px] outline-none focus:ring-2 focus:ring-ring";

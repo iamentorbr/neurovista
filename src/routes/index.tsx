@@ -30,7 +30,7 @@ function Index() {
       <section className="grid gap-6 lg:grid-cols-12">
         <div className="glass panel-shadow rounded-3xl border border-border p-8 lg:col-span-7">
           <span className="inline-block rounded-full bg-brand/10 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
-            Pré-diagnóstico · questionário + tarefas
+            Triagem pré-atendimento · questionário + tarefas
           </span>
           <h1 className="mt-5 text-4xl leading-[1.05] font-medium sm:text-5xl">
             Descubra seus traços cognitivos, antes da consulta.
@@ -68,7 +68,7 @@ function Index() {
               rel="noopener noreferrer"
               className="glass rounded-2xl border border-border px-6 py-3.5 text-center text-[14px] font-semibold"
             >
-              Quero realizar o pré-diagnóstico
+              Quero realizar a triagem pré-atendimento
             </a>
           </div>
         </div>

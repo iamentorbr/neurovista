@@ -26,7 +26,7 @@ export const Route = createFileRoute("/psi")({
       {
         property: "og:description",
         content:
-          "Ofereça pré-diagnóstico de Altas Habilidades, TDAH e TEA com questionário e tarefas de desempenho. Relatório no seu painel, PDF para o cliente, código de acesso por avaliação.",
+          "Ofereça triagem pré-atendimento de Altas Habilidades, TDAH e TEA com questionário e tarefas de desempenho. Relatório no seu painel, PDF para o cliente, código de acesso por avaliação.",
       },
     ],
   }),

@@ -180,15 +180,17 @@ export function Warmup({ onDone }: { onDone: (d: WarmupData) => void }) {
           <span className="size-20 rounded-xl bg-secondary" aria-hidden />
         </div>
         <div className="mt-6 space-y-2 text-[13px]">
-          {[
-            ["repetiuInstrucao", "Precisei ler a instrução mais de uma vez"],
-            ["pediuEsclarecimento", "Fiquei com dúvida sobre o que fazer"],
-            ["dificuldadeTecnica", "Tive dificuldade com o mouse, o teclado ou a tela"],
-          ].map(([k, label]) => (
+          {(
+            [
+              ["repetiuInstrucao", "Precisei ler a instrução mais de uma vez"],
+              ["pediuEsclarecimento", "Fiquei com dúvida sobre o que fazer"],
+              ["dificuldadeTecnica", "Tive dificuldade com o mouse, o teclado ou a tela"],
+            ] as const
+          ).map(([k, label]) => (
             <label key={k} className="flex items-center gap-2 text-muted-foreground">
               <input
                 type="checkbox"
-                checked={flags[k as keyof typeof flags] as boolean}
+                checked={flags[k]}
                 onChange={(e) => setFlags((f) => ({ ...f, [k]: e.target.checked }))}
                 className="size-4"
               />

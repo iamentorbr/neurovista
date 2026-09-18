@@ -34,7 +34,7 @@ const SubmitInput = z.object({
   taskSummary: z.record(z.string(), z.unknown()).optional(),
   intake: z.record(z.string(), z.unknown()).optional(),
   warmup: z.record(z.string(), z.unknown()).optional(),
-  validity: z.array(z.record(z.string(), z.unknown())).optional(),
+  validity: z.array(z.string()).optional(),
 });
 
 export const submitAssessment = createServerFn({ method: "POST" })

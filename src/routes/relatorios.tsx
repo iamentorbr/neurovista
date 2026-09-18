@@ -6,6 +6,12 @@ import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/li
 import { LEVEL_LABEL } from "@/lib/scoring";
 import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
+import {
+  computeValidity,
+  suggestReferrals,
+  type IntakeData,
+  type WarmupData,
+} from "@/lib/intake";
 import { downloadOverviewPdf, downloadSubmissionPdf } from "@/lib/report-pdf";
 import type { ScoreResult } from "@/lib/scoring";
 
@@ -39,6 +45,9 @@ interface Submission {
   scores: unknown;
   tasks: unknown;
   answers: unknown;
+  intake?: unknown;
+  warmup?: unknown;
+  validity?: unknown;
   created_at: string;
 }
 
@@ -118,7 +127,7 @@ function Relatorios() {
     supabase
       .from("submissions")
       .select(
-        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, created_at",
+        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, intake, warmup, validity, created_at",
       )
       .order("created_at", { ascending: false })
       .then(({ data }) => setSubs((data as Submission[]) ?? []));
@@ -393,6 +402,34 @@ function Relatorios() {
                             Contato: {s.respondent_email}
                           </p>
                         )}
+                      </div>
+                      <div className="rounded-2xl border border-border bg-secondary p-4">
+                        <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                          Condições de validade da triagem
+                        </p>
+                        <ul className="space-y-1 text-[12px] text-muted-foreground">
+                          {(Array.isArray(s.validity)
+                            ? (s.validity as string[])
+                            : computeValidity(
+                                (s.intake ?? null) as IntakeData | null,
+                                (s.warmup ?? null) as WarmupData | null,
+                                (s.tasks ?? {}) as TaskMap,
+                              )
+                          ).map((v) => (
+                            <li key={v}>• {v}</li>
+                          ))}
+                        </ul>
+                        <p className="mt-4 mb-2 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                          Encaminhamentos sugeridos
+                        </p>
+                        <ul className="space-y-1 text-[12px] text-muted-foreground">
+                          {suggestReferrals(
+                            sc,
+                            computeTaskSummary((s.tasks ?? {}) as TaskMap),
+                          ).map((v) => (
+                            <li key={v}>• {v}</li>
+                          ))}
+                        </ul>
                       </div>
                       <div className="rounded-2xl border border-border bg-secondary p-4">
                         <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">

@@ -1,5 +1,7 @@
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
+import { suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
+import { computeValidity } from "@/lib/intake";
 import {
   computeTaskSummary,
   METRIC_LABEL,
@@ -17,6 +19,9 @@ export interface ReportSubmission {
   scores: unknown;
   tasks?: unknown;
   answers?: unknown;
+  intake?: unknown;
+  warmup?: unknown;
+  validity?: unknown;
   created_at: string;
 }
 
@@ -230,6 +235,19 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
       L.space(4);
     }
   }
+
+  const validity =
+    (Array.isArray(sub.validity) ? (sub.validity as string[]) : null) ??
+    computeValidity(
+      (sub.intake ?? null) as IntakeData | null,
+      (sub.warmup ?? null) as WarmupData | null,
+      tasks,
+    );
+  L.section("Condições de validade da triagem");
+  for (const v of validity) L.text(`• ${v}`, { size: 9 });
+
+  L.section("Encaminhamentos sugeridos");
+  for (const r of suggestReferrals(sc, summary)) L.text(`• ${r}`, { size: 9 });
 
   L.section("Aviso", 60);
   L.text(DISCLAIMER, { muted: true, size: 9 });

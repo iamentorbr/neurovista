@@ -72,12 +72,15 @@ export type Database = {
           answers: Json
           created_at: string
           id: string
+          intake: Json | null
           respondent_age: number | null
           respondent_email: string | null
           respondent_name: string
           scores: Json
           task_summary: Json
           tasks: Json
+          validity: Json | null
+          warmup: Json | null
         }
         Insert: {
           access_code_id?: string | null
@@ -85,12 +88,15 @@ export type Database = {
           answers?: Json
           created_at?: string
           id?: string
+          intake?: Json | null
           respondent_age?: number | null
           respondent_email?: string | null
           respondent_name: string
           scores?: Json
           task_summary?: Json
           tasks?: Json
+          validity?: Json | null
+          warmup?: Json | null
         }
         Update: {
           access_code_id?: string | null
@@ -98,12 +104,15 @@ export type Database = {
           answers?: Json
           created_at?: string
           id?: string
+          intake?: Json | null
           respondent_age?: number | null
           respondent_email?: string | null
           respondent_name?: string
           scores?: Json
           task_summary?: Json
           tasks?: Json
+          validity?: Json | null
+          warmup?: Json | null
         }
         Relationships: [
           {

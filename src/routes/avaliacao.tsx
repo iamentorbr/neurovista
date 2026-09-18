@@ -17,6 +17,9 @@ import { TaskRenderer } from "@/components/tasks";
 import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, TASK_META, type TaskMap } from "@/lib/tasks/summary";
 import type { TaskResult } from "@/lib/tasks/types";
+import { IntakeFlow } from "@/components/intake";
+import { Warmup } from "@/components/warmup";
+import { computeValidity, suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
 
 export const Route = createFileRoute("/avaliacao")({
   staticData: { sitemap: true },
@@ -38,7 +41,14 @@ export const Route = createFileRoute("/avaliacao")({
   component: Avaliacao,
 });
 
-type Step = "codigo" | "perfil" | "questionario" | "tarefas" | "resultado";
+type Step =
+  | "codigo"
+  | "perfil"
+  | "anamnese"
+  | "aquecimento"
+  | "questionario"
+  | "tarefas"
+  | "resultado";
 
 function Avaliacao() {
   const validate = useServerFn(validateAccessCode);
@@ -57,6 +67,8 @@ function Avaliacao() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [tasks, setTasks] = useState<TaskMap>({});
+  const [intake, setIntake] = useState<IntakeData | null>(null);
+  const [warmup, setWarmup] = useState<WarmupData | null>(null);
   const [taskIdx, setTaskIdx] = useState(-1);
 
   const scores = useMemo(() => computeScores(answers), [answers]);
@@ -93,7 +105,7 @@ function Avaliacao() {
       return;
     }
     setError(null);
-    setStep("questionario");
+    setStep("anamnese");
   }
 
   function answer(value: number) {
@@ -117,6 +129,9 @@ function Avaliacao() {
           scores: computeScores(answers) as unknown as Record<string, unknown>,
           tasks: finalTasks as unknown as Record<string, unknown>,
           taskSummary: computeTaskSummary(finalTasks) as unknown as Record<string, unknown>,
+          intake: (intake ?? undefined) as unknown as Record<string, unknown> | undefined,
+          warmup: (warmup ?? undefined) as unknown as Record<string, unknown> | undefined,
+          validity: computeValidity(intake, warmup, finalTasks),
         },
       });
       if (!res.ok) setError(res.reason);
@@ -222,10 +237,33 @@ function Avaliacao() {
               ))}
             </div>
             <button className="w-full rounded-2xl bg-primary px-6 py-3.5 text-[14px] font-semibold text-primary-foreground">
-              Começar as {ITEMS.length} perguntas
+              Começar a entrevista inicial
             </button>
           </form>
           {error && <p className="mt-4 text-[13px] text-destructive">{error}</p>}
+        </section>
+      )}
+
+      {step === "anamnese" && ageGroup && (
+        <section className="glass panel-shadow mx-auto max-w-2xl rounded-3xl border border-border p-8">
+          <IntakeFlow
+            ageGroup={ageGroup}
+            onDone={(d) => {
+              setIntake(d);
+              setStep("aquecimento");
+            }}
+          />
+        </section>
+      )}
+
+      {step === "aquecimento" && (
+        <section className="glass panel-shadow mx-auto max-w-2xl rounded-3xl border border-border p-8">
+          <Warmup
+            onDone={(d) => {
+              setWarmup(d);
+              setStep("questionario");
+            }}
+          />
         </section>
       )}
 
@@ -467,6 +505,25 @@ function Avaliacao() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="glass rounded-3xl border border-border p-6">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+              Condições de validade da triagem
+            </p>
+            <ul className="mt-3 space-y-1.5 text-[13px] text-muted-foreground">
+              {computeValidity(intake, warmup, tasks).map((v) => (
+                <li key={v}>• {v}</li>
+              ))}
+            </ul>
+            <p className="mt-5 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+              Encaminhamentos sugeridos
+            </p>
+            <ul className="mt-3 space-y-1.5 text-[13px] text-muted-foreground">
+              {suggestReferrals(scores, computeTaskSummary(tasks)).map((v) => (
+                <li key={v}>• {v}</li>
+              ))}
+            </ul>
           </div>
 
           <div className="glass rounded-3xl border border-border p-6">

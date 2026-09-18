@@ -32,6 +32,9 @@ const SubmitInput = z.object({
   scores: z.record(z.string(), z.unknown()),
   tasks: z.record(z.string(), z.unknown()).optional(),
   taskSummary: z.record(z.string(), z.unknown()).optional(),
+  intake: z.record(z.string(), z.unknown()).optional(),
+  warmup: z.record(z.string(), z.unknown()).optional(),
+  validity: z.array(z.string()).optional(),
 });
 
 export const submitAssessment = createServerFn({ method: "POST" })
@@ -59,6 +62,9 @@ export const submitAssessment = createServerFn({ method: "POST" })
       scores: JSON.parse(JSON.stringify(data.scores)),
       tasks: JSON.parse(JSON.stringify(data.tasks ?? {})),
       task_summary: JSON.parse(JSON.stringify(data.taskSummary ?? {})),
+      intake: data.intake ? JSON.parse(JSON.stringify(data.intake)) : null,
+      warmup: data.warmup ? JSON.parse(JSON.stringify(data.warmup)) : null,
+      validity: data.validity ? JSON.parse(JSON.stringify(data.validity)) : null,
     });
 
     if (insertError) throw new Error("Não foi possível enviar o relatório.");

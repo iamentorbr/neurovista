@@ -8,6 +8,13 @@
       "when": 1789702126485,
       "tag": "0000_add_intake_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789785935981,
+      "tag": "0001_create_follow_up_notes",
+      "breakpoints": true
     }
   ]
 }

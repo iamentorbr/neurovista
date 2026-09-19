@@ -44,6 +44,44 @@ export type Database = {
         }
         Relationships: []
       }
+      follow_up_notes: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          id: string
+          note: string
+          participant_key: string
+          participant_name: string
+          submission_id: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          id?: string
+          note: string
+          participant_key: string
+          participant_name: string
+          submission_id?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string
+          participant_key?: string
+          participant_name?: string
+          submission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_notes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

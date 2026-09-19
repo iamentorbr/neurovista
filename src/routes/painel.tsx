@@ -199,6 +199,12 @@ function Painel() {
             >
               Ver relatórios
             </Link>
+            <Link
+              to="/historico"
+              className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
+            >
+              Histórico por participante
+            </Link>
             <button
               onClick={() => supabase.auth.signOut()}
               className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"

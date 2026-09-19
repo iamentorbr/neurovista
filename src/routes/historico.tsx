@@ -68,7 +68,7 @@ function keyOf(s: Submission) {
 const fmt = (iso: string) =>
   new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-function Delta({ atual, anterior }: { atual: number; anterior?: number }) {
+function Delta({ atual, anterior }: { atual: number; anterior: number | undefined }) {
   if (anterior === undefined) return <span className="text-muted-foreground">—</span>;
   const d = atual - anterior;
   if (d === 0) return <span className="text-muted-foreground">estável</span>;

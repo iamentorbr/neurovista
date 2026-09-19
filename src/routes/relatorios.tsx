@@ -234,6 +234,12 @@ function Relatorios() {
               Gerar PDF consolidado
             </button>
             <Link
+              to="/historico"
+              className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
+            >
+              Histórico por participante
+            </Link>
+            <Link
               to="/painel"
               className="rounded-full border border-border bg-secondary px-4 py-2 text-[12px] font-semibold"
             >

@@ -12,7 +12,7 @@ import {
   type AgeGroup,
 } from "@/lib/questions";
 import { computeScores, LEVEL_LABEL } from "@/lib/scoring";
-import { validateAccessCode, submitAssessment } from "@/lib/triagem.functions";
+import { validateAccessCode, submitAssessment, validatePatientCode } from "@/lib/triagem.functions";
 import { TaskRenderer } from "@/components/tasks";
 import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, TASK_META, type TaskMap } from "@/lib/tasks/summary";

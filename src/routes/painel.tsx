@@ -31,12 +31,19 @@ interface Submission {
   id: string;
   respondent_name: string;
   respondent_email: string | null;
+  patient_code?: string | null;
   respondent_age: number | null;
   age_group: string;
   scores: unknown;
   tasks?: unknown;
   answers?: unknown;
   created_at: string;
+}
+
+interface PatientCode {
+  id: string;
+  code: string;
+  patient_name: string;
 }
 
 interface AccessCode {

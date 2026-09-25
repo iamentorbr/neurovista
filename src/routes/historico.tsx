@@ -32,6 +32,7 @@ interface Submission {
   id: string;
   respondent_name: string;
   respondent_email: string | null;
+  patient_code?: string | null;
   respondent_age: number | null;
   age_group: string;
   scores: unknown;
@@ -60,6 +61,7 @@ interface Participante {
 }
 
 function keyOf(s: Submission) {
+  if (s.patient_code) return `p:${s.patient_code}`;
   const email = s.respondent_email?.trim().toLowerCase();
   if (email) return `e:${email}`;
   return `n:${s.respondent_name.trim().toLowerCase()}`;
@@ -112,7 +114,7 @@ function Historico() {
     supabase
       .from("submissions")
       .select(
-        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, intake, warmup, validity, created_at",
+        "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, intake, warmup, validity, patient_code, created_at",
       )
       .order("created_at", { ascending: true })
       .then(({ data }) => setSubs((data as Submission[]) ?? []));

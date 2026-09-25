@@ -61,6 +61,8 @@ function Avaliacao() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [patientCode, setPatientCode] = useState("");
+  const checkPatient = useServerFn(validatePatientCode);
   const [age, setAge] = useState("");
   const [ageGroup, setAgeGroup] = useState<AgeGroup | null>(null);
 
@@ -89,7 +91,7 @@ function Avaliacao() {
     }
   }
 
-  function handlePerfil(e: React.FormEvent) {
+  async function handlePerfil(e: React.FormEvent) {
     e.preventDefault();
     const parsedAge = Number(age);
     if (!name.trim() || !parsedAge || !ageGroup) {
@@ -103,6 +105,18 @@ function Avaliacao() {
     if (ageGroup === "adulto" && parsedAge < 18) {
       setError("Para o perfil adulto, a idade deve ser 18 anos ou mais.");
       return;
+    }
+    if (patientCode.trim()) {
+      try {
+        const r = await checkPatient({ data: { code: patientCode.trim() } });
+        if (!r.ok) {
+          setError("Código de paciente não encontrado. Confira com sua terapeuta ou deixe em branco.");
+          return;
+        }
+      } catch {
+        setError("Não foi possível validar o código de paciente agora.");
+        return;
+      }
     }
     setError(null);
     setStep("anamnese");
@@ -132,6 +146,7 @@ function Avaliacao() {
           intake: (intake ?? undefined) as unknown as Record<string, unknown> | undefined,
           warmup: (warmup ?? undefined) as unknown as Record<string, unknown> | undefined,
           validity: computeValidity(intake, warmup, finalTasks),
+          patientCode: patientCode.trim(),
         },
       });
       if (!res.ok) setError(res.reason);
@@ -203,6 +218,17 @@ function Avaliacao() {
               placeholder="E-mail para contato (opcional)"
               className="w-full rounded-2xl border border-border bg-input px-4 py-3.5 text-[15px] outline-none focus:ring-2 focus:ring-ring"
             />
+            <div>
+              <label className="mb-1 block text-[12px] text-muted-foreground">
+                Possui código de paciente? Insira (opcional — usado para ligar esta avaliação às anteriores)
+              </label>
+              <input
+                value={patientCode}
+                onChange={(e) => setPatientCode(e.target.value.toUpperCase())}
+                placeholder="Ex.: PAC-AB12CD"
+                className="w-full rounded-2xl border border-border bg-input px-4 py-3.5 text-[15px] tracking-widest outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
             <input
               value={age}
               onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))}

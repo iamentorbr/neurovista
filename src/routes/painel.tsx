@@ -65,6 +65,8 @@ function Painel() {
   const [codes, setCodes] = useState<AccessCode[]>([]);
   const [subs, setSubs] = useState<Submission[]>([]);
   const [note, setNote] = useState("");
+  const [patients, setPatients] = useState<PatientCode[]>([]);
+  const [patientName, setPatientName] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -85,7 +87,7 @@ function Painel() {
   }, [userEmail]);
 
   async function loadData() {
-    const [{ data: c }, { data: s }] = await Promise.all([
+    const [{ data: c }, { data: s }, { data: p }] = await Promise.all([
       supabase
         .from("access_codes")
         .select("id, code, note, used, created_at")
@@ -93,12 +95,17 @@ function Painel() {
       supabase
         .from("submissions")
         .select(
-          "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, created_at",
+          "id, respondent_name, respondent_email, respondent_age, age_group, scores, tasks, answers, patient_code, created_at",
         )
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("patient_codes")
+        .select("id, code, patient_name")
         .order("created_at", { ascending: false }),
     ]);
     setCodes((c as AccessCode[]) ?? []);
     setSubs((s as Submission[]) ?? []);
+    setPatients((p as PatientCode[]) ?? []);
   }
 
   async function handleAuth(e: React.FormEvent) {
@@ -117,6 +124,26 @@ function Painel() {
       .insert({ code: randomCode(), note: note.trim() || null });
     if (error) setMessage(error.message);
     setNote("");
+    await loadData();
+    setBusy(false);
+  }
+
+  async function createPatient() {
+    setBusy(true);
+    const { error } = await supabase
+      .from("patient_codes")
+      .insert({ code: randomCode().replace("NV-", "PAC-"), patient_name: patientName.trim() });
+    if (error) setMessage(error.message);
+    setPatientName("");
+    await loadData();
+    setBusy(false);
+  }
+
+  async function deletePatient(p: PatientCode) {
+    if (!confirm(`Apagar o código de paciente ${p.code}? As avaliações não serão apagadas.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("patient_codes").delete().eq("id", p.id);
+    if (error) setMessage(error.message);
     await loadData();
     setBusy(false);
   }
@@ -258,6 +285,55 @@ function Painel() {
             ))}
           </div>
           {message && <p className="mt-3 text-[13px] text-destructive">{message}</p>}
+        </div>
+
+        <div className="glass rounded-3xl border border-border p-6">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+            Códigos de paciente
+          </p>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Código permanente da pessoa. Ao voltar para uma nova avaliação (mesmo anos depois), ela
+            informa este código e o histórico fica reunido.
+          </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <input
+              value={patientName}
+              onChange={(e) => setPatientName(e.target.value)}
+              placeholder="Nome do paciente"
+              className="flex-1 rounded-2xl border border-border bg-input px-4 py-3 text-[14px] outline-none focus:ring-2 focus:ring-ring"
+            />
+            <button
+              onClick={createPatient}
+              disabled={busy || !patientName.trim()}
+              className="rounded-2xl bg-primary px-5 py-3 text-[13px] font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              Gerar código de paciente
+            </button>
+          </div>
+          <div className="mt-4 space-y-2">
+            {patients.length === 0 && (
+              <p className="text-[13px] text-muted-foreground">Nenhum código de paciente ainda.</p>
+            )}
+            {patients.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary px-4 py-3 text-[13px]"
+              >
+                <span className="font-semibold tracking-widest">{p.code}</span>
+                <span className="text-muted-foreground">{p.patient_name}</span>
+                <span className="text-muted-foreground">
+                  {subs.filter((s) => s.patient_code === p.code).length} avaliação(ões)
+                </span>
+                <button
+                  onClick={() => void deletePatient(p)}
+                  disabled={busy}
+                  className="rounded-full border border-destructive px-3 py-1 text-[11px] font-semibold text-destructive disabled:opacity-50"
+                >
+                  Apagar
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="glass rounded-3xl border border-border p-6">

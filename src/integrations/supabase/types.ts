@@ -82,6 +82,30 @@ export type Database = {
           },
         ]
       }
+      patient_codes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          note: string | null
+          patient_name: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -111,6 +135,7 @@ export type Database = {
           created_at: string
           id: string
           intake: Json | null
+          patient_code: string | null
           respondent_age: number | null
           respondent_email: string | null
           respondent_name: string
@@ -127,6 +152,7 @@ export type Database = {
           created_at?: string
           id?: string
           intake?: Json | null
+          patient_code?: string | null
           respondent_age?: number | null
           respondent_email?: string | null
           respondent_name: string
@@ -143,6 +169,7 @@ export type Database = {
           created_at?: string
           id?: string
           intake?: Json | null
+          patient_code?: string | null
           respondent_age?: number | null
           respondent_email?: string | null
           respondent_name?: string

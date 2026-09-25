@@ -35,7 +35,20 @@ const SubmitInput = z.object({
   intake: z.record(z.string(), z.unknown()).optional(),
   warmup: z.record(z.string(), z.unknown()).optional(),
   validity: z.array(z.string()).optional(),
+  patientCode: z.string().trim().max(40).optional().or(z.literal("")),
 });
+
+export const validatePatientCode = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => CodeInput.parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin
+      .from("patient_codes")
+      .select("code")
+      .eq("code", data.code.trim().toUpperCase())
+      .maybeSingle();
+    return { ok: !!row };
+  });
 
 export const submitAssessment = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => SubmitInput.parse(data))
@@ -52,6 +65,18 @@ export const submitAssessment = createServerFn({ method: "POST" })
     if (!row) return { ok: false as const, reason: "Código não encontrado." };
     if (row.used) return { ok: false as const, reason: "Este código já foi utilizado." };
 
+    let patientCode: string | null = null;
+    if (data.patientCode) {
+      const pc = data.patientCode.trim().toUpperCase();
+      const { data: p } = await supabaseAdmin
+        .from("patient_codes")
+        .select("code")
+        .eq("code", pc)
+        .maybeSingle();
+      if (!p) return { ok: false as const, reason: "Código de paciente não encontrado." };
+      patientCode = p.code;
+    }
+
     const { error: insertError } = await supabaseAdmin.from("submissions").insert({
       access_code_id: row.id,
       respondent_name: data.name,
@@ -65,6 +90,7 @@ export const submitAssessment = createServerFn({ method: "POST" })
       intake: data.intake ? JSON.parse(JSON.stringify(data.intake)) : null,
       warmup: data.warmup ? JSON.parse(JSON.stringify(data.warmup)) : null,
       validity: data.validity ? JSON.parse(JSON.stringify(data.validity)) : null,
+      patient_code: patientCode,
     });
 
     if (insertError) throw new Error("Não foi possível enviar o relatório.");

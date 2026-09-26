@@ -252,6 +252,16 @@ function Painel() {
           <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
             Códigos de acesso
           </p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-[13px]">
+            <p className="text-muted-foreground">Envie o endereço de acesso ao paciente junto com seu código individual.</p>
+            <button
+              type="button"
+              onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/paciente-acesso`).then(() => setMessage("Link do paciente copiado."), () => setMessage("Não foi possível copiar. Envie /paciente-acesso manualmente."))}
+              className="font-semibold text-brand underline underline-offset-4"
+            >
+              Copiar link do paciente
+            </button>
+          </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <input
               value={note}

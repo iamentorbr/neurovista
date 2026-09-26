@@ -12,4 +12,4 @@ Allow: /
 
 User-agent: *
 Allow: /
-Sitemap: https://meucoreid.lovable.app/sitemap.xml
+Sitemap: https://neurovista.lovable.app/sitemap.xml

@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep the commercial site for professionals on public pages and the invite-only patient assessment at `/paciente-acesso`; retain `/avaliacao` as a permanent redirect so previously shared links still work.
+- Exclude patient assessment pages from search results and the sitemap; an unlisted URL is not authentication, so assessment submission continues to require a valid one-use access code.

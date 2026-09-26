@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as HistoricoRouteImport } from './routes/historico'
+import { Route as PacienteAcessoRouteImport } from './routes/paciente-acesso'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PsiRouteImport } from './routes/psi'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 
@@ -27,9 +30,19 @@ const AvaliacaoRoute = AvaliacaoRouteImport.update({
   path: '/avaliacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoricoRoute = HistoricoRouteImport.update({
   id: '/historico',
   path: '/historico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PacienteAcessoRoute = PacienteAcessoRouteImport.update({
+  id: '/paciente-acesso',
+  path: '/paciente-acesso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelRoute = PainelRouteImport.update({
@@ -40,6 +53,11 @@ const PainelRoute = PainelRouteImport.update({
 const PsiRoute = PsiRouteImport.update({
   id: '/psi',
   path: '/psi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
@@ -56,18 +74,24 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/contato': typeof ContatoRoute
   '/historico': typeof HistoricoRoute
+  '/paciente-acesso': typeof PacienteAcessoRoute
   '/painel': typeof PainelRoute
   '/psi': typeof PsiRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/relatorios': typeof RelatoriosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/contato': typeof ContatoRoute
   '/historico': typeof HistoricoRoute
+  '/paciente-acesso': typeof PacienteAcessoRoute
   '/painel': typeof PainelRoute
   '/psi': typeof PsiRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/relatorios': typeof RelatoriosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -75,9 +99,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/contato': typeof ContatoRoute
   '/historico': typeof HistoricoRoute
+  '/paciente-acesso': typeof PacienteAcessoRoute
   '/painel': typeof PainelRoute
   '/psi': typeof PsiRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/relatorios': typeof RelatoriosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
 }
@@ -86,27 +113,36 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/avaliacao'
+    | '/contato'
     | '/historico'
+    | '/paciente-acesso'
     | '/painel'
     | '/psi'
+    | '/quem-somos'
     | '/relatorios'
     | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/avaliacao'
+    | '/contato'
     | '/historico'
+    | '/paciente-acesso'
     | '/painel'
     | '/psi'
+    | '/quem-somos'
     | '/relatorios'
     | '/sitemap.xml'
   id:
     | '__root__'
     | '/'
     | '/avaliacao'
+    | '/contato'
     | '/historico'
+    | '/paciente-acesso'
     | '/painel'
     | '/psi'
+    | '/quem-somos'
     | '/relatorios'
     | '/sitemap.xml'
   fileRoutesById: FileRoutesById
@@ -114,9 +150,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AvaliacaoRoute: typeof AvaliacaoRoute
+  ContatoRoute: typeof ContatoRoute
   HistoricoRoute: typeof HistoricoRoute
+  PacienteAcessoRoute: typeof PacienteAcessoRoute
   PainelRoute: typeof PainelRoute
   PsiRoute: typeof PsiRoute
+  QuemSomosRoute: typeof QuemSomosRoute
   RelatoriosRoute: typeof RelatoriosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -137,11 +176,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AvaliacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/historico': {
       id: '/historico'
       path: '/historico'
       fullPath: '/historico'
       preLoaderRoute: typeof HistoricoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paciente-acesso': {
+      id: '/paciente-acesso'
+      path: '/paciente-acesso'
+      fullPath: '/paciente-acesso'
+      preLoaderRoute: typeof PacienteAcessoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel': {
@@ -156,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/psi'
       fullPath: '/psi'
       preLoaderRoute: typeof PsiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorios': {
@@ -178,9 +238,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AvaliacaoRoute: AvaliacaoRoute,
+  ContatoRoute: ContatoRoute,
   HistoricoRoute: HistoricoRoute,
+  PacienteAcessoRoute: PacienteAcessoRoute,
   PainelRoute: PainelRoute,
   PsiRoute: PsiRoute,
+  QuemSomosRoute: QuemSomosRoute,
   RelatoriosRoute: RelatoriosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }

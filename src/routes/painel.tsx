@@ -17,6 +17,8 @@ export const Route = createFileRoute("/painel")({
           "Área restrita da psicopedagoga: gere códigos de acesso e consulte os relatórios preliminares recebidos.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Painel da profissional — NeuroVista" },
       {
         property: "og:description",

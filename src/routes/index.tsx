@@ -28,9 +28,9 @@ function Home() {
         <section className="relative isolate flex min-h-[490px] items-center overflow-hidden rounded-md bg-secondary px-6 py-12 sm:px-12 lg:min-h-[570px] lg:px-16">
           <img src={consultorio} alt="Profissional analisando informações em seu consultório" width={1600} height={1008} className="absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center]" fetchPriority="high" />
           <div className="absolute inset-0 -z-10 bg-background/85 sm:bg-background/55 lg:bg-transparent" />
-          <div className="relative max-w-xl">
+          <div className="relative max-w-[430px]">
             <p className="mb-5 inline-flex items-center gap-2 border-b border-foreground/30 pb-2 text-xs font-bold uppercase text-foreground">Para psicólogas e psicopedagogas <span className="size-1.5 rounded-full bg-accent2" /></p>
-            <h1 className="font-display text-5xl leading-[1.08] text-foreground sm:text-6xl">NeuroVista.<br /><span className="text-foreground/75">Mais clareza antes da primeira conversa.</span></h1>
+            <h1 className="font-display text-5xl leading-[1.08] text-foreground">NeuroVista.<br /><span className="text-foreground/75">Mais clareza antes da primeira conversa.</span></h1>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-foreground/85">Uma triagem pré-atendimento que reúne contexto, autorrelato e tarefas exploratórias para você conhecer melhor cada cliente antes da consulta.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-12 rounded-sm px-6"><Link to="/psi">Conheça a solução <ArrowRight aria-hidden="true" /></Link></Button>

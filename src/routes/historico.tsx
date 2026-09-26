@@ -18,6 +18,8 @@ export const Route = createFileRoute("/historico")({
           "Área restrita: consulte avaliações anteriores de cada participante, compare a evolução e registre observações de acompanhamento.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Histórico por participante — NeuroVista" },
       {
         property: "og:description",

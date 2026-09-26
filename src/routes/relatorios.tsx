@@ -26,6 +26,8 @@ export const Route = createFileRoute("/relatorios")({
           "Área restrita da psicopedagoga: consulte e filtre os relatórios preliminares enviados pelos clientes.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Relatórios recebidos — NeuroVista" },
       {
         property: "og:description",

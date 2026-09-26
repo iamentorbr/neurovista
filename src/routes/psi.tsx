@@ -28,6 +28,8 @@ export const Route = createFileRoute("/psi")({
         content:
           "Ofereça triagem pré-atendimento de Altas Habilidades, TDAH e TEA com questionário e tarefas de desempenho. Relatório no seu painel, PDF para o cliente, código de acesso por avaliação.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PsiPage,

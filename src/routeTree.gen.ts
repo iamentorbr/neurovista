@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
 import { Route as HistoricoRouteImport } from './routes/historico'
+import { Route as PacienteAcessoRouteImport } from './routes/paciente-acesso'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PsiRouteImport } from './routes/psi'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
@@ -22,14 +22,14 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AvaliacaoRoute = AvaliacaoRouteImport.update({
-  id: '/avaliacao',
-  path: '/avaliacao',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HistoricoRoute = HistoricoRouteImport.update({
   id: '/historico',
   path: '/historico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PacienteAcessoRoute = PacienteAcessoRouteImport.update({
+  id: '/paciente-acesso',
+  path: '/paciente-acesso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelRoute = PainelRouteImport.update({
@@ -55,8 +55,8 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/avaliacao': typeof AvaliacaoRoute
   '/historico': typeof HistoricoRoute
+  '/paciente-acesso': typeof PacienteAcessoRoute
   '/painel': typeof PainelRoute
   '/psi': typeof PsiRoute
   '/relatorios': typeof RelatoriosRoute
@@ -64,8 +64,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/avaliacao': typeof AvaliacaoRoute
   '/historico': typeof HistoricoRoute
+  '/paciente-acesso': typeof PacienteAcessoRoute
   '/painel': typeof PainelRoute
   '/psi': typeof PsiRoute
   '/relatorios': typeof RelatoriosRoute
@@ -74,8 +74,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/avaliacao': typeof AvaliacaoRoute
   '/historico': typeof HistoricoRoute
+  '/paciente-acesso': typeof PacienteAcessoRoute
   '/painel': typeof PainelRoute
   '/psi': typeof PsiRoute
   '/relatorios': typeof RelatoriosRoute
@@ -85,8 +85,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/avaliacao'
     | '/historico'
+    | '/paciente-acesso'
     | '/painel'
     | '/psi'
     | '/relatorios'
@@ -94,8 +94,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/avaliacao'
     | '/historico'
+    | '/paciente-acesso'
     | '/painel'
     | '/psi'
     | '/relatorios'
@@ -103,8 +103,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/avaliacao'
     | '/historico'
+    | '/paciente-acesso'
     | '/painel'
     | '/psi'
     | '/relatorios'
@@ -113,8 +113,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AvaliacaoRoute: typeof AvaliacaoRoute
   HistoricoRoute: typeof HistoricoRoute
+  PacienteAcessoRoute: typeof PacienteAcessoRoute
   PainelRoute: typeof PainelRoute
   PsiRoute: typeof PsiRoute
   RelatoriosRoute: typeof RelatoriosRoute
@@ -130,18 +130,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/avaliacao': {
-      id: '/avaliacao'
-      path: '/avaliacao'
-      fullPath: '/avaliacao'
-      preLoaderRoute: typeof AvaliacaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/historico': {
       id: '/historico'
       path: '/historico'
       fullPath: '/historico'
       preLoaderRoute: typeof HistoricoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paciente-acesso': {
+      id: '/paciente-acesso'
+      path: '/paciente-acesso'
+      fullPath: '/paciente-acesso'
+      preLoaderRoute: typeof PacienteAcessoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel': {
@@ -177,8 +177,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AvaliacaoRoute: AvaliacaoRoute,
   HistoricoRoute: HistoricoRoute,
+  PacienteAcessoRoute: PacienteAcessoRoute,
   PainelRoute: PainelRoute,
   PsiRoute: PsiRoute,
   RelatoriosRoute: RelatoriosRoute,

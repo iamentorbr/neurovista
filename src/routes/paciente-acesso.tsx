@@ -21,7 +21,7 @@ import { IntakeFlow } from "@/components/intake";
 import { Warmup } from "@/components/warmup";
 import { computeValidity, suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
 
-export const Route = createFileRoute("/avaliacao")({
+export const Route = createFileRoute("/paciente-acesso")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [

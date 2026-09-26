@@ -22,19 +22,22 @@ import { Warmup } from "@/components/warmup";
 import { computeValidity, suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
 
 export const Route = createFileRoute("/paciente-acesso")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Responder a avaliação — NeuroVista" },
+      { title: "Acesso do paciente — NeuroVista" },
       {
         name: "description",
         content:
-          "Informe seu código de acesso e responda às 40 perguntas da triagem preliminar de Altas Habilidades, TDAH e traços do espectro autista.",
+          "Acesso por convite da profissional à triagem pré-atendimento NeuroVista.",
       },
-      { property: "og:title", content: "Responder a avaliação — NeuroVista" },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:title", content: "Acesso do paciente — NeuroVista" },
       {
         property: "og:description",
-        content: "Questionário preliminar liberado por código de acesso.",
+        content: "Acesse sua triagem pré-atendimento com o código enviado pela profissional.",
       },
     ],
   }),

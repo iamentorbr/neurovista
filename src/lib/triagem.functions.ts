@@ -36,6 +36,12 @@ const SubmitInput = z.object({
   warmup: z.record(z.string(), z.unknown()).optional(),
   validity: z.array(z.string()).optional(),
   patientCode: z.string().trim().max(40).optional().or(z.literal("")),
+  dataConsent: z.object({
+    accepted: z.literal(true),
+    at: z.string().max(40),
+    respondent: z.enum(["proprio", "responsavel"]),
+    version: z.string().max(20),
+  }),
 });
 
 export const validatePatientCode = createServerFn({ method: "POST" })
@@ -87,7 +93,12 @@ export const submitAssessment = createServerFn({ method: "POST" })
       scores: JSON.parse(JSON.stringify(data.scores)),
       tasks: JSON.parse(JSON.stringify(data.tasks ?? {})),
       task_summary: JSON.parse(JSON.stringify(data.taskSummary ?? {})),
-      intake: data.intake ? JSON.parse(JSON.stringify(data.intake)) : null,
+      intake: JSON.parse(
+        JSON.stringify({
+          ...(data.intake ?? {}),
+          consentimentoDados: { ...data.dataConsent, registradoEm: new Date().toISOString() },
+        }),
+      ),
       warmup: data.warmup ? JSON.parse(JSON.stringify(data.warmup)) : null,
       validity: data.validity ? JSON.parse(JSON.stringify(data.validity)) : null,
       patient_code: patientCode,

@@ -47,6 +47,7 @@ export const Route = createFileRoute("/paciente-acesso")({
 type Step =
   | "codigo"
   | "perfil"
+  | "consentimento"
   | "anamnese"
   | "aquecimento"
   | "questionario"
@@ -75,6 +76,8 @@ function Avaliacao() {
   const [intake, setIntake] = useState<IntakeData | null>(null);
   const [warmup, setWarmup] = useState<WarmupData | null>(null);
   const [taskIdx, setTaskIdx] = useState(-1);
+  const [dataConsent, setDataConsent] = useState(false);
+  const [consentAt, setConsentAt] = useState("");
 
   const scores = useMemo(() => computeScores(answers), [answers]);
   const current = ITEMS[index];
@@ -122,7 +125,7 @@ function Avaliacao() {
       }
     }
     setError(null);
-    setStep("anamnese");
+    setStep("consentimento");
   }
 
   function answer(value: number) {
@@ -150,6 +153,12 @@ function Avaliacao() {
           warmup: (warmup ?? undefined) as unknown as Record<string, unknown> | undefined,
           validity: computeValidity(intake, warmup, finalTasks),
           patientCode: patientCode.trim(),
+          dataConsent: {
+            accepted: true,
+            at: consentAt || new Date().toISOString(),
+            respondent: ageGroup === "crianca" ? "responsavel" : "proprio",
+            version: "2026-10",
+          },
         },
       });
       if (!res.ok) setError(res.reason);
@@ -270,6 +279,66 @@ function Avaliacao() {
             </button>
           </form>
           {error && <p className="mt-4 text-[13px] text-destructive">{error}</p>}
+        </section>
+      )}
+
+      {step === "consentimento" && (
+        <section className="glass panel-shadow mx-auto max-w-2xl rounded-3xl border border-border p-8">
+          <span className="text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
+            Etapa 3 · Consentimento informado
+          </span>
+          <h1 className="mt-4 text-3xl leading-tight">Como seus dados serão usados</h1>
+          <ul className="mt-5 space-y-3 text-[14px] leading-relaxed text-muted-foreground">
+            <li>
+              <strong className="text-foreground">O que coletamos:</strong> nome, idade, e-mail
+              (opcional), respostas da entrevista, do questionário e desempenho nas tarefas.
+            </li>
+            <li>
+              <strong className="text-foreground">Para que:</strong> gerar um relatório de triagem
+              pré-atendimento enviado exclusivamente à profissional que indicou este acesso. Não é
+              diagnóstico.
+            </li>
+            <li>
+              <strong className="text-foreground">Quem acessa:</strong> apenas a profissional
+              responsável. Os dados não são vendidos nem compartilhados com terceiros.
+            </li>
+            <li>
+              <strong className="text-foreground">Seus direitos (LGPD):</strong> você pode pedir
+              acesso, correção ou exclusão dos seus dados à profissional a qualquer momento, e pode
+              interromper a avaliação quando quiser.
+            </li>
+          </ul>
+          <label className="mt-6 flex items-start gap-3 rounded-2xl border border-border bg-secondary p-4 text-[14px]">
+            <input
+              type="checkbox"
+              checked={dataConsent}
+              onChange={(e) => setDataConsent(e.target.checked)}
+              className="mt-1 h-4 w-4 accent-[var(--color-brand)]"
+            />
+            <span>
+              {ageGroup === "crianca"
+                ? "Sou o(a) responsável legal pelo avaliado, li as informações acima e autorizo a coleta e o uso dos dados para esta triagem."
+                : "Li as informações acima e autorizo a coleta e o uso dos meus dados para esta triagem."}
+            </span>
+          </label>
+          <div className="mt-6 flex gap-3">
+            <button
+              onClick={() => setStep("perfil")}
+              className="rounded-2xl border border-border bg-secondary px-5 py-3 text-[14px] font-medium hover:bg-accent"
+            >
+              Voltar
+            </button>
+            <button
+              disabled={!dataConsent}
+              onClick={() => {
+                setConsentAt(new Date().toISOString());
+                setStep("anamnese");
+              }}
+              className="flex-1 rounded-2xl bg-primary px-6 py-3 text-[14px] font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              Concordo e quero continuar
+            </button>
+          </div>
         </section>
       )}
 

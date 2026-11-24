@@ -1,25 +1,16 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteShell } from "@/components/site-shell";
-import { downloadSubmissionPdf } from "@/lib/report-pdf";
-import {
-  CATEGORIES,
-  DOMAINS,
-  ITEMS,
-  SCALE,
-  itemText,
-  type AgeGroup,
-} from "@/lib/questions";
-import { computeScores, LEVEL_LABEL } from "@/lib/scoring";
+import { CATEGORIES, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
+import { computeScores } from "@/lib/scoring";
 import { validateAccessCode, submitAssessment, validatePatientCode } from "@/lib/triagem.functions";
 import { TaskRenderer } from "@/components/tasks";
-import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, TASK_META, type TaskMap } from "@/lib/tasks/summary";
 import type { TaskResult } from "@/lib/tasks/types";
 import { IntakeFlow } from "@/components/intake";
 import { Warmup } from "@/components/warmup";
-import { computeValidity, suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
+import { computeValidity, type IntakeData, type WarmupData } from "@/lib/intake";
 
 export const Route = createFileRoute("/paciente-acesso")({
   staticData: { sitemap: false },
@@ -79,7 +70,6 @@ function Avaliacao() {
   const [dataConsent, setDataConsent] = useState(false);
   const [consentAt, setConsentAt] = useState("");
 
-  const scores = useMemo(() => computeScores(answers), [answers]);
   const current = ITEMS[index];
 
   async function handleCode(e: React.FormEvent) {
@@ -526,112 +516,38 @@ function Avaliacao() {
 
 
       {step === "resultado" && (
-        <section className="space-y-4">
-          <div className="glass panel-shadow rounded-3xl border border-border p-8">
-            <span className="text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
-              Relatório preliminar enviado
-            </span>
-            <h1 className="mt-4 text-3xl leading-tight">Perfil preliminar de {name}</h1>
-            <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
-              A psicopedagoga já recebeu este relatório no painel dela. Os valores abaixo indicam a
-              intensidade dos indicadores relatados, de 0 a 100 — não são diagnóstico.
+        <section className="glass panel-shadow mx-auto max-w-xl rounded-3xl border border-border p-8 text-center">
+          <span className="text-[11px] font-semibold tracking-[0.18em] text-brand uppercase">
+            Triagem concluída
+          </span>
+          <h1 className="mt-4 text-3xl leading-tight">
+            Obrigado, {name.trim().split(" ")[0] || "você"}!
+          </h1>
+          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">
+            Você concluiu todas as etapas da triagem pré-atendimento. Suas respostas já foram
+            enviadas com segurança para a profissional que indicou este acesso.
+          </p>
+          <div className="mt-6 space-y-3 rounded-2xl border border-border bg-secondary p-5 text-left text-[13px] leading-relaxed text-muted-foreground">
+            <p>
+              <strong className="text-foreground">O que acontece agora:</strong> a profissional vai
+              analisar suas respostas com calma e entrará em contato para conversar sobre os
+              próximos passos.
             </p>
-            <button
-              onClick={() =>
-                void downloadSubmissionPdf({
-                  id: "local",
-                  respondent_name: name,
-                  respondent_email: email || null,
-                  respondent_age: Number(age) || null,
-                  age_group: ageGroup ?? "adulto",
-                  scores,
-                  tasks,
-                  answers,
-                  created_at: new Date().toISOString(),
-                })
-              }
-              className="mt-6 rounded-2xl bg-primary px-6 py-3 text-[13px] font-semibold text-primary-foreground"
-            >
-              Baixar PDF do resultado
-            </button>
+            <p>
+              <strong className="text-foreground">Sem números por aqui:</strong> de propósito, esta
+              tela não mostra pontuações. A leitura dos resultados é feita em conjunto com a
+              profissional, no momento certo e com o contexto completo.
+            </p>
+            <p>
+              <strong className="text-foreground">Importante:</strong> esta triagem não é um
+              diagnóstico. Ela apenas ajuda a profissional a preparar um atendimento mais
+              direcionado para você.
+            </p>
           </div>
-
-          <div className="glass rounded-3xl border border-border p-6">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Por bateria
-            </p>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {CATEGORIES.map((c) => (
-                <div key={c.id} className="rounded-2xl border border-border bg-secondary p-4">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-[14px] font-semibold">{c.name}</span>
-                    <span className="text-[14px] text-muted-foreground">
-                      {scores.categories[c.id]}
-                    </span>
-                  </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
-                    <div
-                      className="h-full rounded-full bg-brand"
-                      style={{ width: `${scores.categories[c.id]}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-[12px] text-muted-foreground">
-                    {LEVEL_LABEL[scores.level[c.id]]} · {c.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass rounded-3xl border border-border p-6">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Por domínio
-            </p>
-            <div className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-              {DOMAINS.map((d) => (
-                <div key={d.id}>
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-[13px] font-medium">{d.name}</span>
-                    <span className="text-[13px] text-muted-foreground">{scores.domains[d.id]}</span>
-                  </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                    <div
-                      className="h-full rounded-full bg-brand"
-                      style={{ width: `${scores.domains[d.id]}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass rounded-3xl border border-border p-6">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Condições de validade da triagem
-            </p>
-            <ul className="mt-3 space-y-1.5 text-[13px] text-muted-foreground">
-              {computeValidity(intake, warmup, tasks).map((v) => (
-                <li key={v}>• {v}</li>
-              ))}
-            </ul>
-            <p className="mt-5 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Encaminhamentos sugeridos
-            </p>
-            <ul className="mt-3 space-y-1.5 text-[13px] text-muted-foreground">
-              {suggestReferrals(scores, computeTaskSummary(tasks)).map((v) => (
-                <li key={v}>• {v}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="glass rounded-3xl border border-border p-6">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Tarefas de desempenho
-            </p>
-            <div className="mt-4">
-              <TaskResults tasks={tasks} />
-            </div>
-          </div>
+          <p className="mt-6 text-[13px] text-muted-foreground">
+            Se tiver qualquer dúvida, fale diretamente com a profissional que enviou seu código de
+            acesso.
+          </p>
         </section>
       )}
     </SiteShell>

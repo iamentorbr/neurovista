@@ -30,7 +30,9 @@ export interface ReportData {
   validity?: unknown;
 }
 
-const SCALE_LABEL: Record<number, string> = Object.fromEntries(SCALE.map((s) => [s.value, s.label]));
+const SCALE_LABEL: Record<number, string> = Object.fromEntries(
+  SCALE.map((s) => [s.value, s.label]),
+);
 const label = "text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase";
 
 function Part({
@@ -73,7 +75,17 @@ function Grid({ items }: { items: KV[] }) {
   );
 }
 
-function Bar({ name, value, right, max = 100 }: { name: string; value: number; right: string; max?: number }) {
+function Bar({
+  name,
+  value,
+  right,
+  max = 100,
+}: {
+  name: string;
+  value: number;
+  right: string;
+  max?: number;
+}) {
   return (
     <div>
       <div className="flex justify-between gap-2 text-[12px]">
@@ -81,7 +93,10 @@ function Bar({ name, value, right, max = 100 }: { name: string; value: number; r
         <span className="text-muted-foreground">{right}</span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-brand" style={{ width: `${(value / max) * 100}%` }} />
+        <div
+          className="h-full rounded-full bg-brand"
+          style={{ width: `${(value / max) * 100}%` }}
+        />
       </div>
     </div>
   );
@@ -141,7 +156,9 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
                         <tr key={c.nome} className="border-t border-border/60 align-top">
                           <td className="py-1.5 pr-3 font-medium">{c.nome}</td>
                           <td className="py-1.5 pr-3">{c.frequencia}</td>
-                          <td className={`py-1.5 pr-3 ${c.prejuizoNivel >= 2 ? "font-semibold" : ""}`}>
+                          <td
+                            className={`py-1.5 pr-3 ${c.prejuizoNivel >= 2 ? "font-semibold" : ""}`}
+                          >
                             {c.prejuizo}
                           </td>
                           <td className="py-1.5 pr-3">{c.melhora}</td>
@@ -168,7 +185,13 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {sec.escalas.map((e) => (
-                  <Bar key={e.label} name={e.label} value={e.value} max={10} right={`${e.value}/10`} />
+                  <Bar
+                    key={e.label}
+                    name={e.label}
+                    value={e.value}
+                    max={10}
+                    right={`${e.value}/10`}
+                  />
                 ))}
               </div>
             </div>
@@ -178,7 +201,13 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
               </p>
               <div className="mt-3 space-y-3">
                 {sec.esforco.map((e) => (
-                  <Bar key={e.label} name={e.label} value={e.value} max={10} right={`${e.value}/10`} />
+                  <Bar
+                    key={e.label}
+                    name={e.label}
+                    value={e.value}
+                    max={10}
+                    right={`${e.value}/10`}
+                  />
                 ))}
               </div>
             </div>
@@ -193,7 +222,9 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
       {/* 2 — Autorrelato */}
       <Part
         n={2}
-        title={group === "crianca" ? "Indicadores relatados (responsável)" : "Indicadores autorrelatados"}
+        title={
+          group === "crianca" ? "Indicadores relatados (responsável)" : "Indicadores autorrelatados"
+        }
         note="Percepção de quem respondeu o questionário. Valores de 0 a 100 indicam intensidade dos indicadores relatados."
       >
         {sc ? (
@@ -217,13 +248,20 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
               <div className="space-y-3">
                 <p className={label}>Por domínio</p>
                 {DOMAINS.map((d) => (
-                  <Bar key={d.id} name={d.name} value={sc.domains[d.id] ?? 0} right={String(sc.domains[d.id] ?? 0)} />
+                  <Bar
+                    key={d.id}
+                    name={d.name}
+                    value={sc.domains[d.id] ?? 0}
+                    right={String(sc.domains[d.id] ?? 0)}
+                  />
                 ))}
               </div>
             </div>
           </>
         ) : (
-          <p className="text-[12px] text-muted-foreground">Questionário sem pontuação registrada.</p>
+          <p className="text-[12px] text-muted-foreground">
+            Questionário sem pontuação registrada.
+          </p>
         )}
 
         {critical.length > 0 && (
@@ -275,7 +313,9 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-[12px] text-muted-foreground">Respostas item a item não disponíveis.</p>
+            <p className="mt-2 text-[12px] text-muted-foreground">
+              Respostas item a item não disponíveis.
+            </p>
           )}
         </details>
       </Part>
@@ -307,7 +347,11 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
                 }`}
               >
                 {t.nome} ·{" "}
-                {t.status === "concluida" ? "concluída" : t.status === "interrompida" ? "pulada" : "não iniciada"}
+                {t.status === "concluida"
+                  ? "concluída"
+                  : t.status === "interrompida"
+                    ? "pulada"
+                    : "não iniciada"}
               </span>
             ))}
           </div>

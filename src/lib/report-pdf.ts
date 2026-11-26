@@ -3,6 +3,13 @@ import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
 import { suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
 import { computeValidity } from "@/lib/intake";
 import {
+  convergence,
+  criticalItems,
+  effortIndex,
+  intakeSections,
+  warmupSummary,
+} from "@/lib/report-sections";
+import {
   computeTaskSummary,
   METRIC_LABEL,
   PERF_LEVEL,
@@ -25,8 +32,9 @@ export interface ReportSubmission {
   created_at: string;
 }
 
-export const SCALE_LABEL: Record<number, string> =
-  Object.fromEntries(SCALE.map((s) => [s.value, s.label]));
+export const SCALE_LABEL: Record<number, string> = Object.fromEntries(
+  SCALE.map((s) => [s.value, s.label]),
+);
 
 const M = 44;
 const W = 595.28; // A4 portrait pt
@@ -79,7 +87,10 @@ class Layout {
   section(text: string, need = 0) {
     this.check(34 + need);
     this.y += 8;
-    this.doc.setFont("helvetica", "bold").setFontSize(10).setTextColor(...BRAND);
+    this.doc
+      .setFont("helvetica", "bold")
+      .setFontSize(10)
+      .setTextColor(...BRAND);
     this.doc.text(text.toUpperCase(), M, this.y);
     this.y += 6;
     this.doc.setDrawColor(224, 227, 238).line(M, this.y, W - M, this.y);
@@ -122,7 +133,10 @@ class Layout {
     const pages = this.doc.getNumberOfPages();
     for (let p = 1; p <= pages; p++) {
       this.doc.setPage(p);
-      this.doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...MUTED);
+      this.doc
+        .setFont("helvetica", "normal")
+        .setFontSize(8)
+        .setTextColor(...MUTED);
       this.doc.text(note, M, H - 28);
       this.doc.text(`${p}/${pages}`, W - M, H - 28, { align: "right" });
     }
@@ -157,21 +171,66 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     { muted: true },
   );
 
+  const sec = intakeSections((sub.intake ?? null) as IntakeData | null);
+  const effort = effortIndex((sub.intake ?? null) as IntakeData | null);
+  L.section("1. Contexto e anamnese");
+  if (!sec) {
+    L.text("Anamnese não disponível nesta avaliação.", { muted: true, size: 9 });
+  } else {
+    const kv = (items: { label: string; value: string }[]) => {
+      for (const i of items) {
+        L.text(i.label, { size: 9, muted: true });
+        L.text(i.value, { size: 9 });
+      }
+    };
+    kv(sec.consentimento);
+    L.space(4);
+    L.text("Motivo da busca", { bold: true, size: 10 });
+    kv(sec.motivo);
+    L.space(4);
+    L.text("Contextos afetados", { bold: true, size: 10 });
+    if (!sec.contextos.length) L.text("Nenhum contexto marcado.", { size: 9, muted: true });
+    for (const c of sec.contextos)
+      L.text(
+        `• ${c.nome}: ${c.frequencia}; ${c.prejuizo}; melhora com apoio/interesse: ${c.melhora}. Estratégias: ${c.estrategias}`,
+        { size: 9 },
+      );
+    L.space(4);
+    L.text("Linha do tempo do desenvolvimento", { bold: true, size: 10 });
+    kv(sec.timeline);
+    L.space(4);
+    L.text("Estado no momento da aplicação", { bold: true, size: 10 });
+    kv(sec.estado);
+    L.text(sec.escalas.map((e) => `${e.label}: ${e.value}/10`).join("  ·  "), { size: 9 });
+    L.space(4);
+    L.text(`Esforço e compensação${effort !== null ? ` — média ${effort}/10` : ""}`, {
+      bold: true,
+      size: 10,
+    });
+    for (const e of sec.esforco) L.text(`• ${e.label} — ${e.value}/10`, { size: 9 });
+  }
+
   if (sc) {
-    L.section("Questionário — por bateria");
+    L.section("2. Indicadores autorrelatados — por bateria");
     L.text(`${sc.answered} de ${sc.total} perguntas respondidas.`, { muted: true, size: 9 });
     L.space(6);
     for (const c of CATEGORIES) {
       L.bar(c.name, sc.categories[c.id], `${sc.categories[c.id]} · ${LEVEL_LABEL[sc.level[c.id]]}`);
     }
 
-    L.section("Questionário — por domínio");
+    L.section("2. Indicadores autorrelatados — por domínio");
     for (const d of DOMAINS) {
       L.bar(d.name, sc.domains[d.id] ?? 0, String(sc.domains[d.id] ?? 0));
     }
   }
 
   const answers = (sub.answers ?? null) as Record<string, number> | null;
+  const crit = criticalItems(answers);
+  if (crit.length) {
+    const g: AgeGroup = sub.age_group === "crianca" ? "crianca" : "adulto";
+    L.section("Itens marcados com frequência máxima");
+    for (const it of crit) L.text(`• ${itemText(it, g)}`, { size: 9 });
+  }
   if (answers && Object.keys(answers).length) {
     const group: AgeGroup = sub.age_group === "crianca" ? "crianca" : "adulto";
     L.section("Questionário — pontuação por item");
@@ -202,7 +261,17 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     }
   }
 
-  L.section("Tarefas de desempenho");
+  L.section("3. Tarefas exploratórias de desempenho");
+  L.text("Tarefas inspiradas em domínios cognitivos; não são instrumentos padronizados.", {
+    muted: true,
+    size: 9,
+  });
+  const wu = warmupSummary((sub.warmup ?? null) as WarmupData | null);
+  if (wu.length) {
+    L.text("Aquecimento (não pontua)", { bold: true, size: 10 });
+    for (const w of wu) L.text(`${w.label}: ${w.value}`, { size: 9 });
+    L.space(4);
+  }
   if (!summary.completed) {
     L.text("As tarefas de desempenho não foram realizadas nesta avaliação.", { muted: true });
   } else {
@@ -243,10 +312,21 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
       (sub.warmup ?? null) as WarmupData | null,
       tasks,
     );
-  L.section("Condições de validade da triagem");
+  const conv = convergence(sc, summary);
+  L.section("4. Leitura integrada para a entrevista");
+  if (!conv.length)
+    L.text("Cruzamento indisponível (requer questionário e tarefas).", { muted: true, size: 9 });
+  for (const c of conv)
+    L.text(`• ${c.domain} — relato ${c.autorrelato} · desempenho ${c.desempenho}: ${c.leitura}`, {
+      size: 9,
+    });
+  if (effort !== null && effort >= 7)
+    L.text(`• Esforço/compensação autorrelatado alto (${effort}/10).`, { size: 9 });
+
+  L.section("5. Condições de validade da triagem");
   for (const v of validity) L.text(`• ${v}`, { size: 9 });
 
-  L.section("Encaminhamentos sugeridos");
+  L.section("6. Encaminhamentos sugeridos");
   for (const r of suggestReferrals(sc, summary)) L.text(`• ${r}`, { size: 9 });
 
   L.section("Aviso", 60);
@@ -288,7 +368,9 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
   if (perf.length) {
     L.section("Tarefas de desempenho — média do grupo");
     const overall = Math.round(perf.reduce((a, t) => a + t.overall, 0) / perf.length);
-    L.text(`Índice geral médio: ${overall} · ${PERF_LEVEL(overall)} (${perf.length} avaliações com tarefas).`);
+    L.text(
+      `Índice geral médio: ${overall} · ${PERF_LEVEL(overall)} (${perf.length} avaliações com tarefas).`,
+    );
     L.space(6);
     for (const d of DOMAINS) {
       const vals = perf.map((t) => t.domains[d.id]).filter((v): v is number => v !== undefined);
@@ -311,9 +393,9 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
     );
     if (sc) {
       L.text(
-        CATEGORIES.map((c) => `${c.short}: ${sc.categories[c.id]} (${LEVEL_LABEL[sc.level[c.id]]})`).join(
-          "   ·   ",
-        ),
+        CATEGORIES.map(
+          (c) => `${c.short}: ${sc.categories[c.id]} (${LEVEL_LABEL[sc.level[c.id]]})`,
+        ).join("   ·   "),
         { size: 9 },
       );
     }

@@ -41,10 +41,12 @@ export interface KV {
 /** Anamnese estruturada em blocos legíveis para a profissional. */
 export function intakeSections(intake: IntakeData | null) {
   if (!intake) return null;
-  const consent = (intake as unknown as { consentimentoDados?: { at?: string; respondent?: string } })
-    .consentimentoDados;
+  const consent = (
+    intake as unknown as { consentimentoDados?: { at?: string; respondent?: string } }
+  ).consentimentoDados;
   const e = intake.estado;
-  const v = (k: keyof typeof ESTADO_LABEL, raw: string) => (raw ? ESTADO_LABEL[k]?.[raw] ?? raw : "—");
+  const v = (k: keyof typeof ESTADO_LABEL, raw: string) =>
+    raw ? (ESTADO_LABEL[k]?.[raw] ?? raw) : "—";
 
   return {
     consentimento: [
@@ -93,7 +95,9 @@ export function intakeSections(intake: IntakeData | null) {
       { label: "Medicação em uso", value: e.medicacao?.trim() || "Nenhuma informada" },
       {
         label: "Substâncias recentes",
-        value: e.substancias.length ? e.substancias.map((s) => lbl(SUBSTANCIAS, s)).join(", ") : "—",
+        value: e.substancias.length
+          ? e.substancias.map((s) => lbl(SUBSTANCIAS, s)).join(", ")
+          : "—",
       },
       { label: "Fome", value: v("fome", e.fome) },
       { label: "Ambiente", value: v("ambiente", e.ambiente) },
@@ -205,6 +209,7 @@ export function warmupSummary(w: WarmupData | null): KV[] {
   } else {
     out.push({ label: "Exercício de velocidade", value: "Não realizado" });
   }
-  if (w.explicacao?.trim()) out.push({ label: "Explicação com as próprias palavras", value: w.explicacao.trim() });
+  if (w.explicacao?.trim())
+    out.push({ label: "Explicação com as próprias palavras", value: w.explicacao.trim() });
   return out;
 }

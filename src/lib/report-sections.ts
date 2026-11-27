@@ -38,12 +38,37 @@ export interface KV {
   value: string;
 }
 
+/** Registro salvo do aceite; não presume identidade ou consentimento ausentes. */
+export function consentSections(intake: unknown): KV[] {
+  const data = intake && typeof intake === "object"
+    ? (intake as Record<string, unknown>)["consentimentoDados"]
+    : null;
+  if (!data || typeof data !== "object") {
+    return [{ label: "Consentimento informado (LGPD)", value: "Sem registro nesta avaliação" }];
+  }
+  const record = data as Record<string, unknown>;
+  const date = (raw: unknown) => {
+    if (typeof raw !== "string" || !raw.trim()) return "Não registrado";
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return "Data inválida no registro original";
+    return `${new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    }).format(parsed)} (horário de Brasília) · ${raw}`;
+  };
+  return [
+    { label: "Confirmação do consentimento", value: record["accepted"] === true ? "Aceite confirmado" : record["accepted"] === false ? "Não aceito" : "Confirmação não registrada" },
+    { label: "Responsável pelo aceite", value: record["respondent"] === "responsavel" ? "Responsável legal pelo avaliado" : record["respondent"] === "proprio" ? "Próprio avaliado" : "Não registrado" },
+    { label: "Nome de quem autorizou", value: typeof record["name"] === "string" && record["name"].trim() ? record["name"].trim() : "Não coletado neste registro; o nome do avaliado não comprova a identidade de quem autorizou" },
+    { label: "Data e hora do aceite", value: date(record["at"]) },
+    { label: "Data e hora do registro no sistema", value: date(record["registradoEm"]) },
+    { label: "Versão do consentimento", value: typeof record["version"] === "string" && record["version"].trim() ? record["version"] : "Não registrada" },
+  ];
+}
+
 /** Anamnese estruturada em blocos legíveis para a profissional. */
 export function intakeSections(intake: IntakeData | null) {
   if (!intake) return null;
-  const consent = (
-    intake as unknown as { consentimentoDados?: { at?: string; respondent?: string } }
-  ).consentimentoDados;
   const e = intake.estado;
   const v = (k: keyof typeof ESTADO_LABEL, raw: string) =>
     raw ? (ESTADO_LABEL[k]?.[raw] ?? raw) : "—";
@@ -56,12 +81,6 @@ export function intakeSections(intake: IntakeData | null) {
           intake.consentimento?.respondente === "responsavel"
             ? "Responsável legal (heterorrelato)"
             : "Próprio avaliado (autorrelato)",
-      },
-      {
-        label: "Consentimento de dados (LGPD)",
-        value: consent?.at
-          ? `Registrado em ${new Date(consent.at).toLocaleString("pt-BR")}`
-          : "Sem registro nesta avaliação",
       },
       {
         label: "Adaptações solicitadas",

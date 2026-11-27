@@ -1,0 +1,2 @@
+- [x] Apresentar o registro salvo do consentimento no relatório profissional e PDF.
+- [x] Verificar o registro compartilhado em testes e conferir relatório/PDF no navegador.

@@ -4,6 +4,7 @@ import { suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake
 import { computeValidity } from "@/lib/intake";
 import {
   convergence,
+  consentSections,
   criticalItems,
   effortIndex,
   intakeSections,
@@ -174,6 +175,12 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
   const sec = intakeSections((sub.intake ?? null) as IntakeData | null);
   const effort = effortIndex((sub.intake ?? null) as IntakeData | null);
   L.section("1. Contexto e anamnese");
+  L.text("Registro do consentimento informado", { bold: true, size: 10 });
+  for (const entry of consentSections(sub.intake)) {
+    L.text(entry.label, { size: 9, muted: true });
+    L.text(entry.value, { size: 9 });
+  }
+  L.space(4);
   if (!sec) {
     L.text("Anamnese não disponível nesta avaliação.", { muted: true, size: 9 });
   } else {

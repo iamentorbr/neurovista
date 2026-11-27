@@ -12,6 +12,7 @@ import {
 } from "@/lib/intake";
 import {
   convergence,
+  consentSections,
   criticalItems,
   effortIndex,
   intakeSections,
@@ -128,6 +129,12 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
         title="Contexto e anamnese"
         note="Informações relatadas antes dos testes. Servem para interpretar, não corrigem nenhum resultado."
       >
+        <div>
+          <p className={label}>Registro do consentimento informado</p>
+          <div className="mt-2">
+            <Grid items={consentSections(s.intake)} />
+          </div>
+        </div>
         {sec ? (
           <>
             <Grid items={sec.consentimento} />

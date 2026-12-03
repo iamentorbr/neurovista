@@ -355,7 +355,7 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
   if (filtroDescricao) L.text(filtroDescricao, { muted: true, size: 9 });
 
   const withScores = subs
-    .map((s) =>asScore( s.scores)
+    .map((s) => asScore(s.scores))
     .filter((s): s is ScoreResult => !!s);
 
   if (withScores.length) {

@@ -98,7 +98,7 @@ function Relatorios() {
 
   const resumo = useMemo(() => {
     const scores = filtrados
-      .map((s) =>asScore( s.scores)
+      .map((s) => asScore(s.scores))
       .filter((s): s is ScoreResult => !!s);
     const perfs = filtrados
       .map((s) => computeTaskSummary((s.tasks ?? {}) as TaskMap))

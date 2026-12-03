@@ -137,9 +137,11 @@ function Select({
 
 export function IntakeFlow({
   ageGroup,
+  skipWarmup = false,
   onDone,
 }: {
   ageGroup: AgeGroup;
+  skipWarmup?: boolean;
   onDone: (data: IntakeData) => void;
 }) {
   const [fase, setFase] = useState(0);
@@ -578,7 +580,7 @@ export function IntakeFlow({
       </div>
       <div className="flex items-center gap-4">
         <button onClick={() => onDone(data)} className={btn}>
-          Ir para o aquecimento
+          {skipWarmup ? "Ir para o questionário" : "Ir para o aquecimento"}
         </button>
         <button onClick={voltar} className={soft}>
           Voltar

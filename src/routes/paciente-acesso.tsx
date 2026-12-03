@@ -157,10 +157,10 @@ function Avaliacao() {
           scores: (isAh ? computeAhScore(answers) : computeScores(answers)) as unknown as Record<string, unknown>,
           ahScreening: isAh ? (computeAhScore(answers) as unknown as Record<string, unknown>) : undefined,
           tasks: finalTasks as unknown as Record<string, unknown>,
-          taskSummary: computeTaskSummary(finalTasks) as unknown as Record<string, unknown>,
+          taskSummary: computeTaskSummary(finalTasks, isAh ? AH_TASK_IDS : undefined) as unknown as Record<string, unknown>,
           intake: (intake ?? undefined) as unknown as Record<string, unknown> | undefined,
           warmup: (warmup ?? undefined) as unknown as Record<string, unknown> | undefined,
-          validity: computeValidity(intake, warmup, finalTasks),
+          validity: computeValidity(intake, warmup, finalTasks, isAh ? AH_TASK_IDS : undefined),
           patientCode: patientCode.trim(),
           dataConsent: {
             accepted: true,
@@ -354,6 +354,7 @@ function Avaliacao() {
       {step === "anamnese" && ageGroup && (
         <section className="glass panel-shadow mx-auto max-w-2xl rounded-3xl border border-border p-8">
           <IntakeFlow
+            skipWarmup={isAh}
             ageGroup={ageGroup}
             onDone={(d) => {
               setIntake(d);

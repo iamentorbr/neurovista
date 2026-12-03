@@ -1,3 +1,4 @@
+import type { TaskId } from "@/lib/tasks/types";
 import type { ScoreResult } from "@/lib/scoring";
 import type { TaskSummary, TaskMap } from "@/lib/tasks/summary";
 import { TASK_META } from "@/lib/tasks/summary";
@@ -220,8 +221,9 @@ export interface TaskStatusEntry {
   status: "concluida" | "nao_iniciada" | "interrompida";
 }
 
-export function taskStatuses(tasks: TaskMap): TaskStatusEntry[] {
-  return TASK_META.map((m) => {
+export function taskStatuses(tasks: TaskMap, taskIds?: readonly TaskId[]): TaskStatusEntry[] {
+  const metaForMode = taskIds ? TASK_META.filter(({ id }) => taskIds.includes(id)) : TASK_META;
+  return metaForMode.map((m) => {
     const r = tasks[m.id];
     return {
       id: m.id,
@@ -235,6 +237,7 @@ export function computeValidity(
   intake: IntakeData | null,
   warmup: WarmupData | null,
   tasks: TaskMap,
+  taskIds?: readonly TaskId[],
 ): string[] {
   const out: string[] = [];
   const e = intake?.estado;
@@ -281,7 +284,7 @@ export function computeValidity(
       out.push("Muitas respostas perdidas no exercício de velocidade (possível fator técnico).");
   }
 
-  const st = taskStatuses(tasks);
+  const st = taskStatuses(tasks, taskIds);
   const interrompidas = st.filter((s) => s.status === "interrompida").length;
   const naoIniciadas = st.filter((s) => s.status === "nao_iniciada").length;
   if (interrompidas) out.push(`${interrompidas} tarefa(s) interrompida(s) pelo respondente.`);

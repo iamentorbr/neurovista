@@ -1,8 +1,11 @@
+import { AH_ITEMS, AH_TASK_IDS, asAhScore } from "@/lib/ah-screening";
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
 import { suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
 import { computeValidity } from "@/lib/intake";
 import {
+  AH_SCORE_NOTE,
+  ahQuestionnaireSections,
   convergence,
   consentSections,
   criticalItems,
@@ -156,9 +159,13 @@ const DISCLAIMER =
 export async function downloadSubmissionPdf(sub: ReportSubmission) {
   const doc = await newDoc();
   const L = new Layout(doc);
-  const sc =asScore( sub.scores);
+  const sc = asScore(sub.scores);
+  const ah = asAhScore(sub.scores);
+  const taskIds = ah ? AH_TASK_IDS : undefined;
+  const answers = (sub.answers ?? null) as Record<string, number> | null;
+  const group: AgeGroup = sub.age_group === "crianca" ? "crianca" : "adulto";
   const tasks = (sub.tasks ?? {}) as TaskMap;
-  const summary = computeTaskSummary(tasks);
+  const summary = computeTaskSummary(tasks, taskIds);
 
   L.title("NeuroVista — Relatório preliminar");
   L.text(
@@ -217,7 +224,31 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     for (const e of sec.esforco) L.text(`• ${e.label} — ${e.value}/10`, { size: 9 });
   }
 
-  if (sc) {
+  if (ah) {
+    L.section("2. Rastreio de Altas Habilidades");
+    L.text(AH_SCORE_NOTE, { muted: true, size: 9 });
+    L.text(`${ah.answered} de ${AH_ITEMS.length} perguntas respondidas.`, { muted: true, size: 9 });
+    L.space(6);
+    const sections = ahQuestionnaireSections(ah, group, answers);
+    for (const { name, value, label } of sections) {
+      L.bar(name, value, `${value}/100 · ${label}`);
+    }
+    if (answers) {
+      L.section("Questionário de Altas Habilidades: pontuação por item");
+      for (const { name, items } of sections) {
+        L.check(40);
+        L.text(name, { bold: true, size: 10 });
+        for (const { text, answer } of items) {
+          L.text(text, { size: 9 });
+          L.text(answer === undefined ? "Sem resposta" : `${answer}/3 · ${SCALE_LABEL[answer] ?? ""}`, {
+            size: 9,
+            muted: true,
+          });
+        }
+        L.space(4);
+      }
+    }
+  } else if (sc) {
     L.section("2. Indicadores autorrelatados — por bateria");
     L.text(`${sc.answered} de ${sc.total} perguntas respondidas.`, { muted: true, size: 9 });
     L.space(6);
@@ -231,14 +262,13 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     }
   }
 
-  const answers = (sub.answers ?? null) as Record<string, number> | null;
   const crit = criticalItems(answers);
   if (crit.length) {
     const g: AgeGroup = sub.age_group === "crianca" ? "crianca" : "adulto";
     L.section("Itens marcados com frequência máxima");
     for (const it of crit) L.text(`• ${itemText(it, g)}`, { size: 9 });
   }
-  if (answers && Object.keys(answers).length) {
+  if (!ah && answers && Object.keys(answers).length) {
     const group: AgeGroup = sub.age_group === "crianca" ? "crianca" : "adulto";
     L.section("Questionário — pontuação por item");
     L.text("Cada item vale de 0 a 3 pontos, conforme a frequência relatada.", {
@@ -300,7 +330,7 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
     L.section("Detalhe por tarefa");
     for (const meta of TASK_META) {
       const r = tasks[meta.id];
-      if (!r || r.skipped) continue;
+      if (!r || r.skipped || (taskIds && !taskIds.includes(meta.id))) continue;
       L.check(46);
       L.text(`${meta.name} — ${r.score} · ${PERF_LEVEL(r.score)}`, { bold: true });
       L.text(meta.instrument, { muted: true, size: 9 });
@@ -313,16 +343,22 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
   }
 
   const validity =
-    (Array.isArray(sub.validity) ? (sub.validity as string[]) : null) ??
+    (!ah && Array.isArray(sub.validity) ? (sub.validity as string[]) : null) ??
     computeValidity(
       (sub.intake ?? null) as IntakeData | null,
       (sub.warmup ?? null) as WarmupData | null,
       tasks,
+      taskIds,
     );
   const conv = convergence(sc, summary);
   L.section("4. Leitura integrada para a entrevista");
   if (!conv.length)
-    L.text("Cruzamento indisponível (requer questionário e tarefas).", { muted: true, size: 9 });
+    L.text(
+      ah
+        ? "Explore na entrevista exemplos das áreas relatadas e considere o contexto de realização das tarefas."
+        : "Cruzamento indisponível (requer questionário e tarefas).",
+      { muted: true, size: 9 },
+    );
   for (const c of conv)
     L.text(`• ${c.domain} — relato ${c.autorrelato} · desempenho ${c.desempenho}: ${c.leitura}`, {
       size: 9,
@@ -389,8 +425,9 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
 
   L.section("Avaliações");
   for (const s of subs) {
-    const sc =asScore( s.scores);
-    const t = computeTaskSummary((s.tasks ?? {}) as TaskMap);
+    const sc = asScore(s.scores);
+    const ah = asAhScore(s.scores);
+    const t = computeTaskSummary((s.tasks ?? {}) as TaskMap, ah ? AH_TASK_IDS : undefined);
     L.check(40);
     L.text(
       `${s.respondent_name} — ${fmtDate(s.created_at)} · ${
@@ -398,7 +435,13 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
       }${s.respondent_age ? ` · ${s.respondent_age} anos` : ""}`,
       { bold: true },
     );
-    if (sc) {
+    if (ah) {
+      L.text("Rastreio de Altas Habilidades", { size: 9 });
+      const group = s.age_group === "crianca" ? "crianca" : "adulto";
+      for (const { name, value, label } of ahQuestionnaireSections(ah, group, null)) {
+        L.text(`${name} · ${value}/100 (${label})`, { size: 9 });
+      }
+    } else if (sc) {
       L.text(
         CATEGORIES.map(
           (c) => `${c.short}: ${sc.categories[c.id]} (${LEVEL_LABEL[sc.level[c.id]]})`,

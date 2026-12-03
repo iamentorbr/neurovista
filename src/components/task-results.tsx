@@ -1,8 +1,9 @@
+import type { TaskId } from "@/lib/tasks/types";
 import { DOMAINS } from "@/lib/questions";
 import { computeTaskSummary, METRIC_LABEL, PERF_LEVEL, TASK_META, type TaskMap } from "@/lib/tasks/summary";
 
-export function TaskResults({ tasks, compact }: { tasks: TaskMap; compact?: boolean }) {
-  const summary = computeTaskSummary(tasks);
+export function TaskResults({ tasks, compact, taskIds }: { tasks: TaskMap; compact?: boolean; taskIds?: readonly TaskId[] | undefined }) {
+  const summary = computeTaskSummary(tasks, taskIds);
   if (!summary.completed) {
     return (
       <p className="text-[12px] text-muted-foreground">
@@ -58,7 +59,7 @@ export function TaskResults({ tasks, compact }: { tasks: TaskMap; compact?: bool
         <div className="space-y-2">
           {TASK_META.map((meta) => {
             const r = tasks[meta.id];
-            if (!r || r.skipped) return null;
+            if (!r || r.skipped || (taskIds && !taskIds.includes(meta.id))) return null;
             return (
               <div key={meta.id} className="rounded-2xl border border-border bg-background p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">

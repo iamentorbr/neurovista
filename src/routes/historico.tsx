@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES } from "@/lib/questions";
-import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
+import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
 import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
 import { downloadSubmissionPdf } from "@/lib/report-pdf";
 
@@ -325,8 +325,8 @@ function Historico() {
                       </thead>
                       <tbody>
                         {atual.avaliacoes.map((s, i) => {
-                          const sc = s.scores as ScoreResult | null;
-                          const ant = i > 0 ? (atual.avaliacoes[i - 1]!.scores as ScoreResult | null) : null;
+                          const sc =asScore( s.scores);
+                          const ant = i > 0 ? asScore(atual.avaliacoes[i - 1]!.scores) : null;
                           const sum = computeTaskSummary((s.tasks ?? {}) as TaskMap);
                           return (
                             <tr key={s.id} className="border-t border-border/60">
@@ -367,7 +367,7 @@ function Historico() {
                   </p>
                   <ul className="mt-4 space-y-2">
                     {[...atual.avaliacoes].reverse().map((s) => {
-                      const sc = s.scores as ScoreResult | null;
+                      const sc =asScore( s.scores);
                       return (
                         <li
                           key={s.id}

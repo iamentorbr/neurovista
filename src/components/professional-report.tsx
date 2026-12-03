@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
-import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
+import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
 import { TaskResults } from "@/components/task-results";
 import { computeTaskSummary, type TaskMap } from "@/lib/tasks/summary";
 import {
@@ -104,7 +104,7 @@ function Bar({
 }
 
 export function ProfessionalReport({ s }: { s: ReportData }) {
-  const sc = s.scores as ScoreResult | null;
+  const sc =asScore( s.scores);
   const tasks = (s.tasks ?? {}) as TaskMap;
   const answers = (s.answers ?? null) as Record<string, number> | null;
   const intake = (s.intake ?? null) as IntakeData | null;

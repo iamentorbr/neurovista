@@ -22,6 +22,13 @@
       "when": 1790370356282,
       "tag": "0002_patient_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796304293553,
+      "tag": "0003_add_assessment_mode",
+      "breakpoints": true
     }
   ]
 }

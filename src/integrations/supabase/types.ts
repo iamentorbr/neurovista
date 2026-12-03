@@ -20,15 +20,18 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          mode: string
           note: string | null
           used: boolean
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
           created_by?: string | null
           id?: string
+          mode?: string
           note?: string | null
           used?: boolean
           used_at?: string | null
@@ -38,6 +41,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          mode?: string
           note?: string | null
           used?: boolean
           used_at?: string | null
@@ -54,6 +58,7 @@ export type Database = {
           participant_name: string
           submission_id: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           created_at?: string
@@ -90,6 +95,7 @@ export type Database = {
           note: string | null
           patient_name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -113,6 +119,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -131,51 +138,58 @@ export type Database = {
         Row: {
           access_code_id: string | null
           age_group: string
-          answers: Json
+          ah_screening: Json | null
+          answers: NonNullable<Json>
           created_at: string
           id: string
           intake: Json | null
+          mode: string
           patient_code: string | null
           respondent_age: number | null
           respondent_email: string | null
           respondent_name: string
-          scores: Json
-          task_summary: Json
-          tasks: Json
+          scores: NonNullable<Json>
+          task_summary: NonNullable<Json>
+          tasks: NonNullable<Json>
           validity: Json | null
           warmup: Json | null
         }
+        ComputedFields: never
         Insert: {
           access_code_id?: string | null
           age_group: string
-          answers?: Json
+          ah_screening?: Json | null
+          answers?: NonNullable<Json>
           created_at?: string
           id?: string
           intake?: Json | null
+          mode?: string
           patient_code?: string | null
           respondent_age?: number | null
           respondent_email?: string | null
           respondent_name: string
-          scores?: Json
-          task_summary?: Json
-          tasks?: Json
+          scores?: NonNullable<Json>
+          task_summary?: NonNullable<Json>
+          tasks?: NonNullable<Json>
           validity?: Json | null
           warmup?: Json | null
         }
         Update: {
           access_code_id?: string | null
           age_group?: string
-          answers?: Json
+          ah_screening?: Json | null
+          answers?: NonNullable<Json>
           created_at?: string
           id?: string
           intake?: Json | null
+          mode?: string
           patient_code?: string | null
           respondent_age?: number | null
           respondent_email?: string | null
           respondent_name?: string
-          scores?: Json
-          task_summary?: Json
-          tasks?: Json
+          scores?: NonNullable<Json>
+          task_summary?: NonNullable<Json>
+          tasks?: NonNullable<Json>
           validity?: Json | null
           warmup?: Json | null
         }
@@ -196,6 +210,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

@@ -4,7 +4,7 @@ import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DOMAINS } from "@/lib/questions";
 import { downloadSubmissionPdf } from "@/lib/report-pdf";
-import type { ScoreResult } from "@/lib/scoring";
+import { asScore, type ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/painel")({
   staticData: { sitemap: false },
@@ -52,6 +52,7 @@ interface AccessCode {
   id: string;
   code: string;
   note: string | null;
+  mode?: string;
   used: boolean;
   created_at: string;
 }
@@ -74,6 +75,7 @@ function Painel() {
   const [codes, setCodes] = useState<AccessCode[]>([]);
   const [subs, setSubs] = useState<Submission[]>([]);
   const [note, setNote] = useState("");
+  const [codeMode, setCodeMode] = useState<"completo" | "ah">("completo");
   const [patients, setPatients] = useState<PatientCode[]>([]);
   const [patientName, setPatientName] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -99,7 +101,7 @@ function Painel() {
     const [{ data: c }, { data: s }, { data: p }] = await Promise.all([
       supabase
         .from("access_codes")
-        .select("id, code, note, used, created_at")
+        .select("id, code, note, used, mode, created_at")
         .order("created_at", { ascending: false }),
       supabase
         .from("submissions")
@@ -130,7 +132,7 @@ function Painel() {
     setBusy(true);
     const { error } = await supabase
       .from("access_codes")
-      .insert({ code: randomCode(), note: note.trim() || null });
+      .insert({ code: randomCode(), note: note.trim() || null, mode: codeMode });
     if (error) setMessage(error.message);
     setNote("");
     await loadData();
@@ -271,6 +273,15 @@ function Painel() {
               placeholder="Identificação do cliente (opcional)"
               className="flex-1 rounded-2xl border border-border bg-input px-4 py-3 text-[14px] outline-none focus:ring-2 focus:ring-ring"
             />
+            <select
+              value={codeMode}
+              onChange={(e) => setCodeMode(e.target.value as "completo" | "ah")}
+              aria-label="Tipo de avaliação liberada"
+              className="rounded-2xl border border-border bg-input px-4 py-3 text-[14px] outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="completo">Triagem completa</option>
+              <option value="ah">Somente rastreio de Altas Habilidades</option>
+            </select>
             <button
               onClick={createCode}
               disabled={busy}
@@ -290,6 +301,9 @@ function Painel() {
               >
                 <span className="font-semibold tracking-widest">{c.code}</span>
                 <span className="text-muted-foreground">{c.note ?? "—"}</span>
+                <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+                  {c.mode === "ah" ? "Rastreio AH" : "Completa"}
+                </span>
                 <span className={c.used ? "text-muted-foreground" : "font-semibold text-brand"}>
                   {c.used ? "Utilizado" : "Disponível"}
                 </span>
@@ -364,7 +378,7 @@ function Painel() {
               <p className="text-[13px] text-muted-foreground">Nenhum relatório recebido ainda.</p>
             )}
             {subs.map((s) => {
-              const sc = s.scores as ScoreResult | null;
+              const sc =asScore( s.scores);
               return (
                 <div key={s.id} className="rounded-2xl border border-border bg-secondary p-4">
                   <button

@@ -6,7 +6,7 @@ import { CATEGORIES } from "@/lib/questions";
 import { ProfessionalReport } from "@/components/professional-report";
 import { computeTaskSummary, PERF_LEVEL, type TaskMap } from "@/lib/tasks/summary";
 import { downloadOverviewPdf, downloadSubmissionPdf } from "@/lib/report-pdf";
-import type { ScoreResult } from "@/lib/scoring";
+import { asScore, type ScoreResult } from "@/lib/scoring";
 
 export const Route = createFileRoute("/relatorios")({
   staticData: { sitemap: false },
@@ -98,7 +98,7 @@ function Relatorios() {
 
   const resumo = useMemo(() => {
     const scores = filtrados
-      .map((s) => s.scores as ScoreResult | null)
+      .map((s) =>asScore( s.scores)
       .filter((s): s is ScoreResult => !!s);
     const perfs = filtrados
       .map((s) => computeTaskSummary((s.tasks ?? {}) as TaskMap))

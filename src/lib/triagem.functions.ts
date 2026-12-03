@@ -11,7 +11,7 @@ export const validateAccessCode = createServerFn({ method: "POST" })
 
     const { data: row, error } = await supabaseAdmin
       .from("access_codes")
-      .select("id, used")
+      .select("id, used, mode")
       .eq("code", code)
       .maybeSingle();
 
@@ -19,7 +19,7 @@ export const validateAccessCode = createServerFn({ method: "POST" })
     if (!row) return { ok: false as const, reason: "Código não encontrado." };
     if (row.used) return { ok: false as const, reason: "Este código já foi utilizado." };
 
-    return { ok: true as const, codeId: row.id };
+    return { ok: true as const, codeId: row.id, mode: (row.mode === "ah" ? "ah" : "completo") as "ah" | "completo" };
   });
 
 const SubmitInput = z.object({
@@ -35,6 +35,7 @@ const SubmitInput = z.object({
   intake: z.record(z.string(), z.unknown()).optional(),
   warmup: z.record(z.string(), z.unknown()).optional(),
   validity: z.array(z.string()).optional(),
+  ahScreening: z.record(z.string(), z.unknown()).optional(),
   patientCode: z.string().trim().max(40).optional().or(z.literal("")),
   dataConsent: z.object({
     accepted: z.literal(true),
@@ -64,7 +65,7 @@ export const submitAssessment = createServerFn({ method: "POST" })
 
     const { data: row } = await supabaseAdmin
       .from("access_codes")
-      .select("id, used")
+      .select("id, used, mode")
       .eq("code", code)
       .maybeSingle();
 
@@ -102,6 +103,8 @@ export const submitAssessment = createServerFn({ method: "POST" })
       warmup: data.warmup ? JSON.parse(JSON.stringify(data.warmup)) : null,
       validity: data.validity ? JSON.parse(JSON.stringify(data.validity)) : null,
       patient_code: patientCode,
+      mode: row.mode === "ah" ? "ah" : "completo",
+      ah_screening: row.mode === "ah" && data.ahScreening ? JSON.parse(JSON.stringify(data.ahScreening)) : null,
     });
 
     if (insertError) throw new Error("Não foi possível enviar o relatório.");

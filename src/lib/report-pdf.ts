@@ -1,5 +1,5 @@
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
-import { LEVEL_LABEL, type ScoreResult } from "@/lib/scoring";
+import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
 import { suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
 import { computeValidity } from "@/lib/intake";
 import {
@@ -156,7 +156,7 @@ const DISCLAIMER =
 export async function downloadSubmissionPdf(sub: ReportSubmission) {
   const doc = await newDoc();
   const L = new Layout(doc);
-  const sc = sub.scores as ScoreResult | null;
+  const sc =asScore( sub.scores);
   const tasks = (sub.tasks ?? {}) as TaskMap;
   const summary = computeTaskSummary(tasks);
 
@@ -355,7 +355,7 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
   if (filtroDescricao) L.text(filtroDescricao, { muted: true, size: 9 });
 
   const withScores = subs
-    .map((s) => s.scores as ScoreResult | null)
+    .map((s) =>asScore( s.scores)
     .filter((s): s is ScoreResult => !!s);
 
   if (withScores.length) {
@@ -389,7 +389,7 @@ export async function downloadOverviewPdf(subs: ReportSubmission[], filtroDescri
 
   L.section("Avaliações");
   for (const s of subs) {
-    const sc = s.scores as ScoreResult | null;
+    const sc =asScore( s.scores);
     const t = computeTaskSummary((s.tasks ?? {}) as TaskMap);
     L.check(40);
     L.text(

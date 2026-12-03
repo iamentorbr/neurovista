@@ -10,6 +10,7 @@ import { computeTaskSummary, TASK_META, type TaskMap } from "@/lib/tasks/summary
 import type { TaskResult } from "@/lib/tasks/types";
 import { IntakeFlow } from "@/components/intake";
 import { Warmup } from "@/components/warmup";
+import { AH_DIMENSIONS, AH_ITEMS, AH_TASK_IDS, ahItemText, computeAhScore } from "@/lib/ah-screening";
 import { computeValidity, type IntakeData, type WarmupData } from "@/lib/intake";
 
 export const Route = createFileRoute("/paciente-acesso")({
@@ -70,7 +71,21 @@ function Avaliacao() {
   const [dataConsent, setDataConsent] = useState(false);
   const [consentAt, setConsentAt] = useState("");
 
-  const current = ITEMS[index];
+  const [mode, setMode] = useState<"completo" | "ah">("completo");
+  const isAh = mode === "ah";
+  const qItems: { id: string }[] = isAh ? AH_ITEMS : ITEMS;
+  const taskList = isAh ? TASK_META.filter((t) => AH_TASK_IDS.includes(t.id)) : TASK_META;
+  const current = qItems[index];
+  const currentLabel = !current
+    ? ""
+    : isAh
+      ? (AH_DIMENSIONS.find((d) => d.id === AH_ITEMS[index]?.dimension)?.name ?? "")
+      : (CATEGORIES.find((c) => c.id === ITEMS[index]?.category)?.short ?? "");
+  const currentText = !current || !ageGroup
+    ? ""
+    : isAh
+      ? ahItemText(AH_ITEMS[index]!, ageGroup)
+      : itemText(ITEMS[index]!, ageGroup);
 
   async function handleCode(e: React.FormEvent) {
     e.preventDefault();
@@ -79,7 +94,10 @@ function Avaliacao() {
     try {
       const res = await validate({ data: { code } });
       if (!res.ok) setError(res.reason);
-      else setStep("perfil");
+      else {
+        setMode(res.mode);
+        setStep("perfil");
+      }
     } catch {
       setError("Não foi possível validar o código agora. Tente novamente.");
     } finally {
@@ -121,7 +139,7 @@ function Avaliacao() {
   function answer(value: number) {
     if (!current) return;
     setAnswers((prev) => ({ ...prev, [current.id]: value }));
-    if (index < ITEMS.length - 1) setIndex(index + 1);
+    if (index < qItems.length - 1) setIndex(index + 1);
   }
 
   async function finish(finalTasks: TaskMap = tasks) {
@@ -136,7 +154,8 @@ function Avaliacao() {
           age: Number(age),
           ageGroup: ageGroup!,
           answers,
-          scores: computeScores(answers) as unknown as Record<string, unknown>,
+          scores: (isAh ? computeAhScore(answers) : computeScores(answers)) as unknown as Record<string, unknown>,
+          ahScreening: isAh ? (computeAhScore(answers) as unknown as Record<string, unknown>) : undefined,
           tasks: finalTasks as unknown as Record<string, unknown>,
           taskSummary: computeTaskSummary(finalTasks) as unknown as Record<string, unknown>,
           intake: (intake ?? undefined) as unknown as Record<string, unknown> | undefined,
@@ -163,8 +182,8 @@ function Avaliacao() {
   function completeTask(result: TaskResult) {
     const next = { ...tasks, [result.id]: result };
     setTasks(next);
-    if (taskIdx >= TASK_META.length - 1) {
-      setTaskIdx(TASK_META.length);
+    if (taskIdx >= taskList.length - 1) {
+      setTaskIdx(taskList.length);
       void finish(next);
     } else {
       setTaskIdx(taskIdx + 1);
@@ -338,7 +357,7 @@ function Avaliacao() {
             ageGroup={ageGroup}
             onDone={(d) => {
               setIntake(d);
-              setStep("aquecimento");
+              setStep(isAh ? "questionario" : "aquecimento");
             }}
           />
         </section>
@@ -358,20 +377,20 @@ function Avaliacao() {
       {step === "questionario" && current && ageGroup && (
         <section className="glass panel-shadow mx-auto max-w-2xl rounded-3xl border border-border p-8">
           <div className="flex items-center justify-between text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-            <span>{CATEGORIES.find((c) => c.id === current.category)?.short}</span>
+            <span>{currentLabel}</span>
             <span>
-              {index + 1} / {ITEMS.length}
+              {index + 1} / {qItems.length}
             </span>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
             <div
               className="h-full rounded-full bg-brand transition-all duration-500"
-              style={{ width: `${((index + 1) / ITEMS.length) * 100}%` }}
+              style={{ width: `${((index + 1) / qItems.length) * 100}%` }}
             />
           </div>
 
           <p className="mt-8 text-[20px] leading-snug font-medium">
-            {itemText(current, ageGroup)}
+            {currentText}
           </p>
 
           <div className="mt-6 space-y-2">
@@ -406,10 +425,10 @@ function Avaliacao() {
             >
               Voltar
             </button>
-            {index === ITEMS.length - 1 ? (
+            {index === qItems.length - 1 ? (
               <button
                 onClick={() => setStep("tarefas")}
-                disabled={Object.keys(answers).length < ITEMS.length}
+                disabled={Object.keys(answers).length < qItems.length}
                 className="rounded-2xl bg-primary px-6 py-3 text-[14px] font-semibold text-primary-foreground disabled:opacity-50"
               >
                 Ir para as tarefas
@@ -437,13 +456,13 @@ function Avaliacao() {
               </span>
               <h1 className="mt-4 text-3xl leading-tight">Agora as tarefas práticas</h1>
               <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-                São {TASK_META.length} tarefas curtas — visuais, gráficas, de memória e de
+                São {taskList.length} tarefas curtas — visuais, gráficas, de memória e de
                 raciocínio matemático — que medem o desempenho real, e não apenas a percepção.
-                Leva cerca de 30 minutos no total. Faça em lugar silencioso, sem interrupções e
+                Leva cerca de {taskList.reduce((a, t) => a + t.minutes, 0)} minutos no total. Faça em lugar silencioso, sem interrupções e
                 sem calculadora.
               </p>
               <ul className="mt-5 space-y-2">
-                {TASK_META.map((t, i) => (
+                {taskList.map((t, i) => (
                   <li
                     key={t.id}
                     className="rounded-2xl border border-border bg-secondary p-4 text-[13px]"
@@ -479,15 +498,15 @@ function Avaliacao() {
             </div>
           )}
 
-          {taskIdx >= 0 && taskIdx < TASK_META.length && (
+          {taskIdx >= 0 && taskIdx < taskList.length && (
             <div>
               <div className="mb-5 flex items-center justify-between text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
                 <span>
-                  Tarefa {taskIdx + 1} de {TASK_META.length}
+                  Tarefa {taskIdx + 1} de {taskList.length}
                 </span>
                 <button
                   onClick={() => {
-                    const meta = TASK_META[taskIdx]!;
+                    const meta = taskList[taskIdx]!;
                     completeTask({ id: meta.id, score: 0, metrics: {}, skipped: true });
                   }}
                   className="text-[11px] font-medium tracking-normal normal-case underline"
@@ -496,17 +515,17 @@ function Avaliacao() {
                 </button>
               </div>
               <TaskRenderer
-                key={TASK_META[taskIdx]!.id}
-                id={TASK_META[taskIdx]!.id}
+                key={taskList[taskIdx]!.id}
+                id={taskList[taskIdx]!.id}
                 ageGroup={ageGroup}
                 onDone={(r) =>
-                  completeTask({ id: TASK_META[taskIdx]!.id, score: r.score, metrics: r.metrics })
+                  completeTask({ id: taskList[taskIdx]!.id, score: r.score, metrics: r.metrics })
                 }
               />
             </div>
           )}
 
-          {taskIdx >= TASK_META.length && (
+          {taskIdx >= taskList.length && (
             <p className="text-center text-[14px] text-muted-foreground">
               {error ?? "Enviando seu relatório completo…"}
             </p>

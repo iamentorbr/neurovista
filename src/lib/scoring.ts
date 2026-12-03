@@ -51,3 +51,8 @@ export const LEVEL_LABEL: Record<"baixo" | "moderado" | "elevado", string> = {
   moderado: "Indicadores moderados",
   elevado: "Indicadores expressivos",
 };
+
+/** Lê a pontuação do questionário completo; retorna null para rastreio de AH ou dados ausentes. */
+export function asScore(x: unknown): ScoreResult | null {
+  return x && typeof x === "object" && "categories" in x ? (x as ScoreResult) : null;
+}

@@ -1,4 +1,4 @@
-import { AH_ITEMS, AH_TASK_IDS, asAhScore } from "@/lib/ah-screening";
+import { ahItemsForScore, AH_TASK_IDS, asAhScore } from "@/lib/ah-screening";
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
 import { suggestReferrals, type IntakeData, type WarmupData } from "@/lib/intake";
@@ -227,7 +227,7 @@ export async function downloadSubmissionPdf(sub: ReportSubmission) {
   if (ah) {
     L.section("2. Rastreio de Altas Habilidades");
     L.text(AH_SCORE_NOTE, { muted: true, size: 9 });
-    L.text(`${ah.answered} de ${AH_ITEMS.length} perguntas respondidas.`, { muted: true, size: 9 });
+    L.text(`${ah.answered} de ${ahItemsForScore(ah).length} perguntas respondidas.`, { muted: true, size: 9 });
     L.space(6);
     const sections = ahQuestionnaireSections(ah, group, answers);
     for (const { name, value, label } of sections) {

@@ -1,4 +1,4 @@
-import { AH_ITEMS, AH_TASK_IDS, asAhScore } from "@/lib/ah-screening";
+import { ahItemsForScore, AH_TASK_IDS, asAhScore } from "@/lib/ah-screening";
 import type { ReactNode } from "react";
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
@@ -243,7 +243,7 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
         {ah ? (
           <>
             <p className="text-[12px] text-muted-foreground">
-              {ah.answered}/{AH_ITEMS.length} perguntas respondidas
+              {ah.answered}/{ahItemsForScore(ah).length} perguntas respondidas
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               {ahSections.map(({ id, name, value, label: level }) => (

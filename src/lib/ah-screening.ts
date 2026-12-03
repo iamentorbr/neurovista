@@ -23,7 +23,7 @@ export interface AhItem {
   crianca: string;
 }
 
-export const AH_ITEMS: AhItem[] = [
+const AH_ITEMS_V1: AhItem[] = [
   { id: "ahs1", dimension: "capacidade", adulto: "Você compreende conceitos novos e complexos rapidamente, muitas vezes na primeira explicação?", crianca: "Ele(a) entende ideias novas e difíceis já na primeira explicação?" },
   { id: "ahs2", dimension: "capacidade", adulto: "Você aprendeu a ler, calcular ou dominar habilidades antes do que era comum para a sua idade?", crianca: "Ele(a) aprendeu a ler, contar ou fazer contas antes das outras crianças?" },
   { id: "ahs3", dimension: "capacidade", adulto: "Você gosta de raciocínios abstratos, como hipóteses, lógica ou relações entre ideias distantes?", crianca: "Ele(a) gosta de pensar em 'e se...?', em lógica ou em relações entre coisas diferentes?" },
@@ -50,6 +50,25 @@ export const AH_ITEMS: AhItem[] = [
   { id: "ahs24", dimension: "socioemocional", adulto: "Seu desenvolvimento parece desigual — muito avançado em algumas áreas e comum ou com dificuldade em outras?", crianca: "Ele(a) é muito avançado(a) em algumas coisas e com dificuldade em outras (ex.: raciocina muito bem, mas tem letra difícil)?" },
 ];
 
+const AH_ADDED_ITEMS: AhItem[] = [
+  { id: "ahs25", dimension: "capacidade", adulto: "Depois de aprender um princípio em um contexto, você percebe como aplicá-lo a um problema de outra área?", crianca: "Depois de aprender uma regra numa atividade, ele(a) percebe como usá-la em outra atividade diferente?" },
+  { id: "ahs26", dimension: "capacidade", adulto: "Ao analisar uma explicação, você percebe quando a conclusão não combina com as informações apresentadas?", crianca: "Ao ouvir uma explicação ou uma história, ele(a) percebe quando o final não combina com o que foi dito antes?" },
+  { id: "ahs27", dimension: "criatividade", adulto: "Você costuma imaginar novos usos para materiais ou ferramentas do dia a dia?", crianca: "Ele(a) costuma inventar novos usos para objetos ou materiais do dia a dia?" },
+  { id: "ahs28", dimension: "criatividade", adulto: "Você cria analogias próprias para explicar ideias difíceis?", crianca: "Ele(a) inventa comparações próprias para explicar uma ideia difícil?" },
+  { id: "ahs29", dimension: "envolvimento", adulto: "Em projetos que você escolhe, costuma dividir o trabalho em etapas para avançar por conta própria?", crianca: "Nas atividades que escolhe, ele(a) costuma separar o que precisa fazer em etapas para conseguir avançar?" },
+  { id: "ahs30", dimension: "envolvimento", adulto: "Em uma atividade que lhe interessa, você procura feedback para melhorar o que produziu?", crianca: "Quando faz algo de que gosta, ele(a) pede a opinião de alguém para melhorar o que fez?" },
+  { id: "ahs31", dimension: "socioemocional", adulto: "Em grupos novos, você costuma observar como as pessoas se relacionam antes de compartilhar seus interesses?", crianca: "Em grupos novos, ele(a) costuma observar como as pessoas se relacionam antes de falar do que gosta?" },
+  { id: "ahs32", dimension: "socioemocional", adulto: "Em atividades em grupo, você costuma ajustar o nível de detalhe da sua explicação à reação de quem está ouvindo?", crianca: "Em atividades em grupo, ele(a) muda o jeito de explicar uma ideia quando percebe que alguém ficou com dúvida?" },
+];
+
+export const AH_ITEMS = AH_DIMENSIONS.flatMap(({ id }) =>
+  [...AH_ITEMS_V1, ...AH_ADDED_ITEMS].filter((item) => item.dimension === id),
+);
+
+export function ahItemsForScore(score: AhScore): readonly AhItem[] {
+  return score.questionnaireVersion === 2 ? AH_ITEMS : AH_ITEMS_V1;
+}
+
 /** Tarefas de desempenho aplicadas no rastreio de AH (raciocínio, abstração, cálculo, fluência). */
 export const AH_TASK_IDS: TaskId[] = ["matrizes", "classificacao", "aritmetica", "fluencia", "span"];
 
@@ -57,6 +76,7 @@ export type AhLevel = "baixo" | "moderado" | "elevado";
 
 export interface AhScore {
   mode: "ah";
+  questionnaireVersion?: 2;
   dimensions: Record<AhDimension, number>;
   level: Record<AhDimension, AhLevel>;
   total: number;
@@ -83,6 +103,7 @@ export function computeAhScore(answers: Record<string, number>): AhScore {
   const total = Math.round((all / (AH_ITEMS.length * 3)) * 100);
   return {
     mode: "ah",
+    questionnaireVersion: 2,
     dimensions,
     level,
     total,

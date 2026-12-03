@@ -1,4 +1,4 @@
-import { AH_DIMENSIONS, AH_ITEMS, ahItemText, type AhScore } from "@/lib/ah-screening";
+import { AH_DIMENSIONS, ahItemsForScore, ahItemText, type AhScore } from "@/lib/ah-screening";
 import { LEVEL_LABEL } from "@/lib/scoring";
 import type { AgeGroup } from "@/lib/questions";
 import { DOMAINS, ITEMS, type Domain } from "@/lib/questions";
@@ -246,7 +246,7 @@ export function ahQuestionnaireSections(
     name,
     value: score.dimensions[id],
     label: LEVEL_LABEL[score.level[id]],
-    items: AH_ITEMS.filter((item) => item.dimension === id).map((item) => ({
+    items: ahItemsForScore(score).filter((item) => item.dimension === id).map((item) => ({
       id: item.id,
       text: ahItemText(item, group),
       answer: answers?.[item.id],

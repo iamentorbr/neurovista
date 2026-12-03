@@ -1,3 +1,4 @@
+import { ahItemsForScore, AH_TASK_IDS, asAhScore } from "@/lib/ah-screening";
 import type { ReactNode } from "react";
 import { CATEGORIES, DOMAINS, ITEMS, SCALE, itemText, type AgeGroup } from "@/lib/questions";
 import { LEVEL_LABEL, asScore, type ScoreResult } from "@/lib/scoring";
@@ -11,6 +12,8 @@ import {
   type WarmupData,
 } from "@/lib/intake";
 import {
+  AH_SCORE_NOTE,
+  ahQuestionnaireSections,
   convergence,
   consentSections,
   criticalItems,
@@ -104,21 +107,24 @@ function Bar({
 }
 
 export function ProfessionalReport({ s }: { s: ReportData }) {
-  const sc =asScore( s.scores);
+  const sc = asScore(s.scores);
+  const ah = asAhScore(s.scores);
+  const taskIds = ah ? AH_TASK_IDS : undefined;
   const tasks = (s.tasks ?? {}) as TaskMap;
   const answers = (s.answers ?? null) as Record<string, number> | null;
   const intake = (s.intake ?? null) as IntakeData | null;
   const warmup = (s.warmup ?? null) as WarmupData | null;
   const group: AgeGroup = s.age_group === "crianca" ? "crianca" : "adulto";
-  const summary = computeTaskSummary(tasks);
+  const summary = computeTaskSummary(tasks, taskIds);
+  const ahSections = ah ? ahQuestionnaireSections(ah, group, answers) : [];
   const sec = intakeSections(intake);
   const effort = effortIndex(intake);
   const critical = criticalItems(answers);
   const conv = convergence(sc, summary);
-  const validity = Array.isArray(s.validity)
+  const validity = !ah && Array.isArray(s.validity)
     ? (s.validity as string[])
-    : computeValidity(intake, warmup, tasks);
-  const statuses = taskStatuses(tasks);
+    : computeValidity(intake, warmup, tasks, taskIds);
+  const statuses = taskStatuses(tasks, taskIds);
   const wu = warmupSummary(warmup);
 
   return (
@@ -230,11 +236,22 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
       <Part
         n={2}
         title={
-          group === "crianca" ? "Indicadores relatados (responsável)" : "Indicadores autorrelatados"
+          ah ? "Rastreio de Altas Habilidades" : group === "crianca" ? "Indicadores relatados (responsável)" : "Indicadores autorrelatados"
         }
-        note="Percepção de quem respondeu o questionário. Valores de 0 a 100 indicam intensidade dos indicadores relatados."
+        note={ah ? AH_SCORE_NOTE : "Percepção de quem respondeu o questionário. Valores de 0 a 100 indicam intensidade dos indicadores relatados."}
       >
-        {sc ? (
+        {ah ? (
+          <>
+            <p className="text-[12px] text-muted-foreground">
+              {ah.answered}/{ahItemsForScore(ah).length} perguntas respondidas
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {ahSections.map(({ id, name, value, label: level }) => (
+                <Bar key={id} name={name} value={value} right={`${value}/100 · ${level}`} />
+              ))}
+            </div>
+          </>
+        ) : sc ? (
           <>
             <p className="text-[12px] text-muted-foreground">
               {sc.answered}/{sc.total} perguntas respondidas
@@ -291,7 +308,19 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
           <summary className="cursor-pointer text-[12px] font-semibold">
             Ver resposta de cada pergunta
           </summary>
-          {answers && Object.keys(answers).length ? (
+          {ah && answers ? (
+            <div className="mt-3 space-y-4">
+              {ahSections.map(({ id, name, items }) => (
+                <div key={id}>
+                  <p className="text-[12px] font-semibold">{name}</p>
+                  <Grid items={items.map(({ text, answer }) => ({
+                    label: text,
+                    value: answer === undefined ? "Sem resposta" : `${answer}/3 · ${SCALE_LABEL[answer] ?? ""}`,
+                  }))} />
+                </div>
+              ))}
+            </div>
+          ) : answers && Object.keys(answers).length ? (
             <div className="mt-3 space-y-4">
               {CATEGORIES.map((c) => (
                 <div key={c.id}>
@@ -363,7 +392,7 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
             ))}
           </div>
         </div>
-        <TaskResults tasks={tasks} />
+        <TaskResults tasks={tasks} taskIds={taskIds} />
       </Part>
 
       {/* 4 — Integração */}
@@ -399,7 +428,9 @@ export function ProfessionalReport({ s }: { s: ReportData }) {
           </div>
         ) : (
           <p className="text-[12px] text-muted-foreground">
-            Cruzamento indisponível: é preciso questionário e ao menos uma tarefa concluída.
+            {ah
+              ? "Explore na entrevista exemplos das áreas relatadas e considere o contexto de realização das tarefas."
+              : "Cruzamento indisponível: é preciso questionário e ao menos uma tarefa concluída."}
           </p>
         )}
         {effort !== null && effort >= 7 && (

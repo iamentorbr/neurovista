@@ -167,13 +167,14 @@ function flagsFor(r: TaskResult): string[] {
   return out;
 }
 
-export function computeTaskSummary(map: TaskMap): TaskSummary {
+export function computeTaskSummary(map: TaskMap, taskIds?: readonly TaskId[]): TaskSummary {
   const byDomain: Partial<Record<Domain, number[]>> = {};
   const flags: string[] = [];
   let sum = 0;
   let completed = 0;
 
-  for (const meta of TASK_META) {
+  const metaForMode = taskIds ? TASK_META.filter(({ id }) => taskIds.includes(id)) : TASK_META;
+  for (const meta of metaForMode) {
     const r = map[meta.id];
     if (!r || r.skipped) continue;
     completed += 1;
@@ -194,7 +195,7 @@ export function computeTaskSummary(map: TaskMap): TaskSummary {
     domains,
     overall: completed ? pct(sum / completed) : 0,
     completed,
-    total: TASK_META.length,
+    total: metaForMode.length,
     flags,
   };
 }

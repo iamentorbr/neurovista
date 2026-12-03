@@ -1,3 +1,6 @@
+import { AH_DIMENSIONS, ahItemsForScore, ahItemText, type AhScore } from "@/lib/ah-screening";
+import { LEVEL_LABEL } from "@/lib/scoring";
+import type { AgeGroup } from "@/lib/questions";
 import { DOMAINS, ITEMS, type Domain } from "@/lib/questions";
 import type { ScoreResult } from "@/lib/scoring";
 import type { TaskSummary } from "@/lib/tasks/summary";
@@ -232,3 +235,24 @@ export function warmupSummary(w: WarmupData | null): KV[] {
     out.push({ label: "Explicação com as próprias palavras", value: w.explicacao.trim() });
   return out;
 }
+
+export function ahQuestionnaireSections(
+  score: AhScore,
+  group: AgeGroup,
+  answers: Record<string, number> | null,
+) {
+  return AH_DIMENSIONS.map(({ id, name }) => ({
+    id,
+    name,
+    value: score.dimensions[id],
+    label: LEVEL_LABEL[score.level[id]],
+    items: ahItemsForScore(score).filter((item) => item.dimension === id).map((item) => ({
+      id: item.id,
+      text: ahItemText(item, group),
+      answer: answers?.[item.id],
+    })),
+  }));
+}
+
+export const AH_SCORE_NOTE =
+  "Pontuações descritivas de 0 a 100, calculadas a partir das respostas. Uso em triagem preliminar.";
